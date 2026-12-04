@@ -41,7 +41,7 @@ from app.usage.ledger import flush_unwritten, spend_today_usd
 from app.usage.metered import get_metered
 
 log = structlog.get_logger()
-ADMISSION_LOCK = 0x_CA45A1E  # Postgres advisory lock: counting and inserting a session happen as one step
+_admission = asyncio.Lock()  # counting and inserting a session happen as one step (one process, ADR-0036)
 PURGE_EVERY_S = 3600
 DROP_SETTLE_S = 2.0  # lets a closing tab say goodbye before a lost call is blamed on the provider
 PENDING_TTL_S = 60
@@ -138,8 +138,7 @@ async def _gate(passcode: str | None) -> None:
 
 
 async def _claim_slot(db: AsyncSession, replacing: uuid.UUID | None) -> None:
-    """Holds the lock until the caller commits its session row, so parallel requests cannot both take the last slot."""
-    await db.execute(select(func.pg_advisory_xact_lock(ADMISSION_LOCK)))
+    """Call while holding `_admission` until the session row is committed, so two requests cannot take one slot."""
     active = await db.scalar(select(func.count()).select_from(SessionRow).where(
         SessionRow.status == "active", SessionRow.lease_until > store.now(),
         SessionRow.id != (replacing or uuid.UUID(int=0))))
@@ -209,13 +208,12 @@ async def prepare_session(mode: str, passcode: str | None, ip: str, resume_from:
         if continuation:
             resume_ctx += ("\nThe conversation is continuing without a break: do not greet, welcome them back "
                            "or introduce yourself again.")
-        async with SessionLocal() as db:
+        async with _admission, SessionLocal() as db:
             await _claim_slot(db, sid)
             await store.reopen_session(sid, PENDING_TTL_S, mode=mode, model=model, prompt_version=PROMPT_VERSION)
-            await db.commit()
     else:
         agg = SessionAggregate(session_id=sid, tenant_id=tid, tenant=tenant)
-        async with SessionLocal() as db:
+        async with _admission, SessionLocal() as db:
             await _claim_slot(db, None)
             db.add(SessionRow(id=sid, tenant_id=tid, visitor_id=(visitor_id or "")[:64] or None, mode=mode,
                               prompt_version=PROMPT_VERSION, model=model,
@@ -306,7 +304,7 @@ async def _attach_sideband(rt: SessionRuntime, call_id: str) -> None:
 
 
 async def snapshot_runtime(session_id: uuid.UUID) -> SessionRuntime | None:
-    """Live runtime if present, else a detached one rebuilt from Postgres (refresh after session ended)."""
+    """Live runtime if present, else a detached one rebuilt from the database (refresh after session ended)."""
     if rt := runtimes.get(session_id):
         return rt
     agg = await store.load_aggregate(session_id, tenant_config())

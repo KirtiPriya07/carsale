@@ -1,4 +1,4 @@
-"""SessionRuntime: one per live session. Memory is a CACHE; Postgres is the truth (ADR-0019).
+"""SessionRuntime: one per live session. Memory is a CACHE; the database is the truth (ADR-0019).
 
 Owns: sideband events -> tool execution -> UI actions (UI Protocol v1), user UI events -> screen mirror + model
 context note, conflict rule (user vs agent -> suggest), budget/idle/time watchdog, transcripts and usage.
@@ -233,7 +233,7 @@ class SessionRuntime:
                        {"mode": self.mode, "model": self.model, "call_id": bool(self.call_id)})
 
     async def restore(self) -> None:
-        """Rebuild this conversation's memory from Postgres (ADR-0019). A no-op for a brand new one."""
+        """Rebuild this conversation's memory from the database (ADR-0019). A no-op for a brand new one."""
         if not await store.max_event_seq(self.agg.session_id):
             return
         self._captions = await store.recent_utterances(self.agg.session_id, HISTORY_CAPTIONS)
@@ -946,7 +946,7 @@ class SessionRuntime:
         self.ai_down = True
         log.warning("sideband.dropped", reason=reason[:200], session_id=str(self.agg.session_id))
         await self.log("ai_drop", {"reason": reason[:300]})
-        if await store.count_events(self.agg.session_id, "ai_drop") <= 1:  # counted in Postgres: survives resumes
+        if await store.count_events(self.agg.session_id, "ai_drop") <= 1:  # counted in the database: survives resumes
             self.rotating, self._rotate_at = True, time.monotonic()
             notice = ("rotate", "The voice connection dropped. Reconnecting.")
         elif get_settings().text_fallback_enabled:

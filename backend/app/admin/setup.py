@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import statistics
 import time
 import uuid
 from collections import defaultdict
@@ -186,39 +187,44 @@ class VehicleAdmin(_ReadOnly, model=Vehicle):
 
 # ----------------------------------------------------------------------------- custom pages
 _SCALARS = {
-    "spend_today": "select coalesce(sum(cost_usd),0) from usage_events where created_at >= date_trunc('day', now())",
-    "sessions_today": "select count(*) from sessions where started_at >= date_trunc('day', now())",
-    "active_now": "select count(*) from sessions where status='active' and lease_until > now()",
+    "spend_today": "select coalesce(sum(cost_usd),0) from usage_events where created_at >= date('now')",
+    "sessions_today": "select count(*) from sessions where started_at >= date('now')",
+    "active_now": "select count(*) from sessions where status='active' and lease_until > datetime('now')",
     "demand_new": "select count(*) from demand_gaps where status='new'",
-    "leads_24h": "select count(*) from leads where created_at > now() - interval '24 hours'",
-    "security_24h": "select count(*) from security_events where created_at > now() - interval '24 hours'",
+    "leads_24h": "select count(*) from leads where created_at > datetime('now', '-24 hours')",
+    "security_24h": "select count(*) from security_events where created_at > datetime('now', '-24 hours')",
 }
-_LATENCY = """
-select percentile_cont(0.5) within group (order by (payload->>'latency_ms')::float),
-       percentile_cont(0.95) within group (order by (payload->>'latency_ms')::float), count(*)
-from session_events where kind = 'tool_call' and payload->>'latency_ms' is not null"""
+_TOOL_LATENCY = """
+select cast(payload->>'latency_ms' as real) from session_events
+where kind = 'tool_call' and payload->>'latency_ms' is not null"""
 _VOICE_LATENCY = """
-select payload->>'metric' as metric, count(*) n,
-       round(percentile_cont(0.5) within group (order by (payload->>'ms')::float)) p50,
-       round(percentile_cont(0.95) within group (order by (payload->>'ms')::float)) p95
-from session_events where kind = 'latency' and created_at > now() - interval '7 days' group by 1 order by 1"""
+select payload->>'metric', cast(payload->>'ms' as real) from session_events
+where kind = 'latency' and created_at > datetime('now', '-7 days') order by 1"""
 _BY_PURPOSE = """
 select provider, model, purpose, count(*) calls,
-       sum(input_text + input_audio + output_text + output_audio) tokens, round(sum(cost_usd)::numeric, 4) cost
+       sum(input_text + input_audio + output_text + output_audio) tokens, round(sum(cost_usd), 4) cost
 from usage_events group by 1, 2, 3 order by cost desc"""
 _BY_DAY = """
-select to_char(date_trunc('day', created_at), 'MM-DD') as label, round(sum(cost_usd)::numeric, 4) cost,
+select strftime('%m-%d', created_at) as label, round(sum(cost_usd), 4) cost,
        sum(input_text + input_audio + output_text + output_audio) tokens
-from usage_events where created_at > now() - interval '7 days' group by 1 order by 1"""
+from usage_events where created_at > datetime('now', '-7 days') group by 1 order by 1"""
 _SECURITY = "select kind, action, count(*) n from security_events group by 1, 2 order by n desc limit 8"
 _CALLBACKS = """
-select l.session_id::text, to_char(l.created_at, 'MM-DD HH24:MI') requested, l.kind, l.name, l.phone, l.preferred_time,
-       concat_ws(' ', v.year, v.make, v.model) car
+select l.session_id, strftime('%m-%d %H:%M', l.created_at) requested, l.kind, l.name, l.phone, l.preferred_time,
+       trim(coalesce(v.year, '') || ' ' || coalesce(v.make, '') || ' ' || coalesce(v.model, '')) car
 from leads l left join vehicles v on v.id = l.vehicle_id order by l.created_at desc limit 8"""
 _RECENT = """
-select id::text, p.name buyer, to_char(started_at, 'MM-DD HH24:MI') started, status, ended_reason, mode, strikes,
-       coalesce((token_totals->>'total')::int, 0) tokens, cost_usd
+select sessions.id, p.name buyer, strftime('%m-%d %H:%M', started_at) started, status, ended_reason, mode, strikes,
+       coalesce(cast(token_totals->>'total' as integer), 0) tokens, cost_usd
 from sessions left join buyer_profiles p on p.session_id = sessions.id order by started_at desc limit 12"""
+
+
+def _p50_p95(values: list[float]) -> tuple[float | None, float | None]:
+    """SQLite has no percentile function; interpolates between samples like percentile_cont."""
+    if len(values) < 2:
+        return (values[0], values[0]) if values else (None, None)
+    cuts = statistics.quantiles(values, n=100, method="inclusive")
+    return cuts[49], cuts[94]
 
 
 async def overview_data() -> dict[str, Any]:
@@ -229,13 +235,18 @@ async def overview_data() -> dict[str, Any]:
         for key, sql in _SCALARS.items():
             data[key] = (await db.scalar(text(sql))) or 0
         data["spend_today"] = float(data["spend_today"])
-        lat = (await db.execute(text(_LATENCY))).one()
-        data["tool_p50"], data["tool_p95"], data["tool_n"] = lat[0], lat[1], lat[2]
-        for key, sql in (("voice_latency", _VOICE_LATENCY), ("by_purpose", _BY_PURPOSE), ("by_day", _BY_DAY),
-                         ("security_kinds", _SECURITY), ("recent", _RECENT),
-                         ("callbacks", _CALLBACKS)):
+        tool_ms = list((await db.scalars(text(_TOOL_LATENCY))).all())
+        data["tool_p50"], data["tool_p95"] = _p50_p95(tool_ms)
+        data["tool_n"] = len(tool_ms)
+        waits: dict[str, list[float]] = defaultdict(list)
+        for metric, ms in await db.execute(text(_VOICE_LATENCY)):
+            if ms is not None:
+                waits[str(metric)].append(ms)
+        data["voice_latency"] = [{"metric": k, "n": len(v), "p50": _p50_p95(v)[0], "p95": _p50_p95(v)[1]}
+                                 for k, v in waits.items()]
+        for key, sql in (("by_purpose", _BY_PURPOSE), ("by_day", _BY_DAY), ("security_kinds", _SECURITY),
+                         ("recent", _RECENT), ("callbacks", _CALLBACKS)):
             data[key] = [dict(r._mapping) for r in await db.execute(text(sql))]  # noqa: SLF001
-    # chart series go through Jinja's tojson: Postgres numeric/bigint arrive as Decimal, which JSON can't encode
     data["by_day"] = [{"label": r["label"], "cost": float(r["cost"] or 0), "tokens": int(r["tokens"] or 0)}
                       for r in data["by_day"]]
     return data

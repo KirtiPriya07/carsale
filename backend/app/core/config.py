@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     embed_dim: int = 1024
 
     # Database
-    database_url: str = "postgresql+asyncpg://carsale:carsale@localhost:55432/carsale"
+    database_url: str = f"sqlite+aiosqlite:///{(BACKEND_ROOT / 'data' / 'carsale.db').as_posix()}"
 
     # App
     app_env: str = "local"
@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     session_token_ttl_hours: int = 12  # also how long an interrupted conversation can be resumed
     trusted_proxy_hops: int = 0  # reverse proxies in front of us that append to X-Forwarded-For
     retention_days: int = 30  # conversations and lead phone numbers are purged after this; 0 keeps them
-    db_statement_timeout_ms: int = 10_000
+    db_busy_timeout_ms: int = 10_000  # how long a writer waits for the one before it
 
     # Guardrails / budgets
     session_token_budget: int = 800_000  # runaway guard; context size is managed by the handoff (ADR-0030)
@@ -74,13 +74,6 @@ class Settings(BaseSettings):
     sentry_dsn: str = ""
 
     tenants_dir: Path = Field(default=BACKEND_ROOT / "tenants")
-
-    @field_validator("database_url")
-    @classmethod
-    def _use_asyncpg(cls, url: str) -> str:
-        """Hosts hand out postgres:// or postgresql:// URLs; the async engine needs the driver named."""
-        scheme, sep, rest = url.partition("://")
-        return f"postgresql+asyncpg://{rest}" if sep and scheme in ("postgres", "postgresql") else url
 
     @model_validator(mode="after")
     def _no_placeholder_secrets_when_hosted(self) -> Settings:

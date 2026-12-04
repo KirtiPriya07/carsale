@@ -8,3 +8,4 @@
 *.egg-info
 tests
 data/images
+data/*.db*

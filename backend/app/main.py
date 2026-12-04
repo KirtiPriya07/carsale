@@ -94,7 +94,7 @@ async def database_unavailable(request: Request, exc: Exception) -> JSONResponse
                         status_code=503, headers={"Retry-After": "15"})
 
 
-for _failure in (SQLAlchemyError, ConnectionError):  # asyncpg raises a plain OSError when nothing is listening
+for _failure in (SQLAlchemyError, ConnectionError):  # a lost connection can surface as a plain OSError
     app.add_exception_handler(_failure, database_unavailable)
 
 

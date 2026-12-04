@@ -9,9 +9,9 @@ dependencies = [
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
   "sqlalchemy[asyncio]>=2.0.36",
-  "asyncpg>=0.30",
+  "aiosqlite>=0.20",
   "alembic>=1.14",
-  "pgvector>=0.3.6",
+  "sqlite-vec>=0.1.6",
   "httpx>=0.28",
   "websockets>=14",
   "structlog>=24.4",
@@ -75,12 +75,12 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["aiobreaker.*", "cachetools.*", "sqladmin.*", "text_to_num.*"]
+module = ["aiobreaker.*", "cachetools.*", "sqladmin.*", "sqlite_vec.*", "text_to_num.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
-markers = ["integration: needs seeded Postgres"]
+markers = ["integration: needs a seeded database"]
 testpaths = ["tests"]

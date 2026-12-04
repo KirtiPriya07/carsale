@@ -1,4 +1,4 @@
-"""Usage ledger writer. Postgres is the enforcement source of truth (budgets never depend on Langfuse)."""
+"""Usage ledger writer. The database is the enforcement source of truth (budgets never depend on Langfuse)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,11 @@ from dataclasses import dataclass
 
 import structlog
 from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.sqlite import insert
 
 from app.db.base import SessionLocal
 from app.db.models import UsageEvent
+from app.db.types import utcnow
 from app.usage.pricing import cost_usd
 
 log = structlog.get_logger()
@@ -79,10 +80,11 @@ async def _write(u: Usage) -> bool:
 
 
 async def spend_today_usd() -> float:
+    midnight = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
     async with SessionLocal() as db:
         total = await db.scalar(
             select(func.coalesce(func.sum(UsageEvent.cost_usd), 0)).where(
-                UsageEvent.created_at >= func.date_trunc("day", func.now())
+                UsageEvent.created_at >= midnight
             )
         )
     return float(total or 0)
