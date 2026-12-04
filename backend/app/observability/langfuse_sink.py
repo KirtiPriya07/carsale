@@ -3,7 +3,7 @@
 One trace per voice/text session (trace id seeded from the session id, session grouping via propagate_attributes).
 Event -> observation type: tool_call -> `tool` (+ child `retriever` for the RAG fetch), guard_event -> `guardrail`,
 utterances -> events. PII (phones, emails) is redacted by the SDK's `mask` hook before anything leaves the process.
-Behind LANGFUSE_ENABLED: a Langfuse outage can never affect a conversation (the budget ledger is in Postgres).
+Behind LANGFUSE_ENABLED: a Langfuse outage can never affect a conversation (the budget ledger is in our database).
 """
 
 from __future__ import annotations

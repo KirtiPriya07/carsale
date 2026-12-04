@@ -13,7 +13,8 @@ COPY tenants tenants
 COPY data/inventory.json data/images.json data/
 # precomputed embeddings: seeding on start costs nothing and does not depend on the provider
 COPY data/cache/embeddings.json data/cache/
-RUN useradd --create-home --uid 10001 app && chown -R app data/cache
+# the SQLite file lives in data/
+RUN useradd --create-home --uid 10001 app && chown -R app data
 USER app
 EXPOSE 8010
 CMD ["sh", "scripts/start.sh"]

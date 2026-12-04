@@ -10,10 +10,11 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Float, Select, func, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Vehicle
+from app.db.types import Float32Vector
 from app.domain.search import RELAXATION_ORDER, Filters, SearchState
 from app.retrieval.ranking import (
     Candidate,
@@ -90,7 +91,10 @@ async def _fetch(db: AsyncSession, tenant_id: uuid.UUID, state: SearchState,
                  qvec: list[float] | None) -> list[Candidate]:
     cols: list[Any] = list(CARD_COLUMNS)
     if qvec is not None:
-        cols.append((1 - Vehicle.embedding.cosine_distance(qvec)).label("similarity"))
+        # sqlite-vec; a car without an embedding keeps a null similarity
+        distance = func.vec_distance_cosine(func.coalesce(Vehicle.embedding, literal(qvec, Float32Vector)),
+                                            literal(qvec, Float32Vector), type_=Float)
+        cols.append(func.iif(Vehicle.embedding.is_not(None), 1 - distance, None, type_=Float).label("similarity"))
     stmt = _apply_filters(select(*cols), tenant_id, state.filters)
     rows = (await db.execute(stmt)).mappings().all()
     return [Candidate(row=dict(r), similarity=r.get("similarity")) for r in rows]

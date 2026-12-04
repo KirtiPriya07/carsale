@@ -1,23 +1,16 @@
-# Render blueprint (not yet applied to an account). Secrets marked sync:false are entered in the dashboard.
-databases:
-  - name: carsale-db
-    postgresMajorVersion: "16"   # the pgvector extension is created by the first migration
-    plan: basic-256mb
-
+# Render blueprint, free tier: the API runs here with an SQLite file, the web app is hosted on Vercel.
+# The free service has no persistent disk: the file is rebuilt (and conversations are lost) on every restart.
+# Secrets marked sync:false are entered in the dashboard.
 services:
   - type: web
     name: carsale-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    plan: starter
-    numInstances: 1              # do not scale out without a session router (ADR-0036)
+    plan: free                   # sleeps after 15 min without traffic: point an uptime monitor at /healthz
+    numInstances: 1              # live sessions are held in memory: do not scale out
     healthCheckPath: /readyz
     envVars:
-      - key: DATABASE_URL        # the app adds the asyncpg driver to the URL
-        fromDatabase:
-          name: carsale-db
-          property: connectionString
       - key: APP_ENV
         value: production
       - key: SEED_ON_START
@@ -27,8 +20,8 @@ services:
       - key: ADMIN_TOKEN
         generateValue: true
       - key: TRUSTED_PROXY_HOPS
-        value: "2"               # the web service's rewrite and Render's load balancer: verify after deploying
-      - key: FRONTEND_ORIGINS    # https://<web service host>
+        value: "2"               # the web host's rewrite and Render's load balancer: verify after deploying
+      - key: FRONTEND_ORIGINS    # https://<web app host>
         sync: false
       - key: OPENAI_API_KEY
         sync: false
@@ -36,20 +29,3 @@ services:
         sync: false
       - key: FORWARDED_ALLOW_IPS  # TLS ends at Render's proxy; without this /admin builds http:// asset links
         value: "*"
-
-  - type: web
-    name: carsale-web
-    runtime: node
-    rootDir: frontend
-    plan: starter
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm run start
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: BACKEND_URL         # https://<api service host>
-        sync: false
-      - key: NEXT_PUBLIC_WS_URL  # wss://<api service host>
-        sync: false
-      - key: NEXT_PUBLIC_SENTRY_DSN
-        sync: false

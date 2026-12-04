@@ -28,6 +28,8 @@ next-env.d.ts
 *.log
 
 # Data: only the committed embedding cache is kept
+*.db
+*.db-*
 backend/data/images/
 backend/data/cache/*
 !backend/data/cache/embeddings.json

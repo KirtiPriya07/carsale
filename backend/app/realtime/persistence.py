@@ -1,4 +1,4 @@
-"""Durable session aggregate + event log (ADR-0019, ADR-0024). Postgres is the truth."""
+"""Durable session aggregate + event log (ADR-0019, ADR-0024). The database is the truth."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, func, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.sqlite import insert
 
 from app.db.base import SessionLocal
 from app.db.models import BuyerProfile, DemandGap, Lead, SecurityEvent, SessionEvent, SessionState
@@ -29,10 +29,9 @@ def now() -> datetime:
 
 
 async def append_event(e: Event) -> None:
-    """Idempotent by key: a re-delivered event is a no-op. The sequence number is assigned here, under a per-session
-    lock, so a resumed connection can never reuse one that an older connection is still writing."""
+    """Idempotent by key: a re-delivered event is a no-op. The sequence number is assigned inside the insert, and
+    SQLite runs one writer at a time, so a resumed connection can never reuse one an older connection is writing."""
     async with SessionLocal() as db:
-        await db.execute(select(func.pg_advisory_xact_lock(func.hashtext(str(e.session_id)))))
         seq = select(func.coalesce(func.max(SessionEvent.seq), 0) + 1).where(
             SessionEvent.session_id == e.session_id).scalar_subquery()
         await db.execute(
@@ -100,17 +99,17 @@ async def touch_lease(session_id: uuid.UUID, seconds: int) -> None:
 
 async def add_tokens(session_id: uuid.UUID, tokens: int, cost: float) -> dict[str, int]:
     """Increment session totals atomically; return the new totals (budget watchdog input)."""
+    total = func.coalesce(func.json_extract(SessionRow.token_totals, "$.total"), 0) + tokens
     async with SessionLocal() as db:
-        row = await db.get(SessionRow, session_id, with_for_update=True)
-        if row is None:
-            return {}
-        totals = dict(row.token_totals or {})
-        totals["total"] = totals.get("total", 0) + tokens
-        row.token_totals = totals
-        row.cost_usd = float(row.cost_usd or 0) + cost
-        spent = float(row.cost_usd)
+        row = (await db.execute(
+            update(SessionRow).where(SessionRow.id == session_id)
+            .values(token_totals=func.json_set(func.coalesce(SessionRow.token_totals, "{}"), "$.total", total),
+                    cost_usd=func.coalesce(SessionRow.cost_usd, 0) + cost)
+            .returning(SessionRow.token_totals, SessionRow.cost_usd))).first()
         await db.commit()
-        return {**totals, "cost_micro_usd": round(spent * 1_000_000)}
+    if row is None:
+        return {}
+    return {**row[0], "cost_micro_usd": round(float(row[1]) * 1_000_000)}
 
 
 async def end_session_row(session_id: uuid.UUID, reason: str) -> None:
@@ -181,23 +180,22 @@ async def upsert_demand_gap(tenant_id: uuid.UUID, session_id: uuid.UUID, raw_tex
     key = normalize_key(raw_text or str(sorted(filters.items())), kind)
     async with SessionLocal() as db:
         stmt = insert(DemandGap).values(tenant_id=tenant_id, normalized_key=key, raw_text=raw_text[:500],
-                                        kind=kind, filters=filters, session_ids=[session_id])
+                                        kind=kind, filters=filters, session_ids=[str(session_id)])
         await db.execute(stmt.on_conflict_do_update(
             index_elements=["tenant_id", "normalized_key"],
-            set_={"count": DemandGap.count + 1, "last_seen": func.now(),
-                  "session_ids": func.array_append(DemandGap.session_ids, session_id)}))
+            set_={"count": DemandGap.count + 1, "last_seen": now(),
+                  "session_ids": func.json_insert(DemandGap.session_ids, "$[#]", str(session_id))}))
         await db.commit()
 
 
 async def add_strike(session_id: uuid.UUID) -> int:
     """Atomically increment the session's strike counter; returns the new count."""
     async with SessionLocal() as db:
-        row = await db.get(SessionRow, session_id, with_for_update=True)
-        if row is None:
-            return 0
-        row.strikes = (row.strikes or 0) + 1
+        strikes = await db.scalar(update(SessionRow).where(SessionRow.id == session_id)
+                                  .values(strikes=func.coalesce(SessionRow.strikes, 0) + 1)
+                                  .returning(SessionRow.strikes))
         await db.commit()
-        return int(row.strikes)
+    return int(strikes or 0)
 
 
 async def add_security_event(session_id: uuid.UUID, kind: str, excerpt: str, action: str, strike: int) -> None:
