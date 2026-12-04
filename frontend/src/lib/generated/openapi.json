@@ -1,0 +1,1622 @@
+{
+  "components": {
+    "schemas": {
+      "CatalogOut": {
+        "properties": {
+          "degraded": {
+            "title": "Degraded",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/VehicleCard"
+            },
+            "title": "Vehicles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total",
+          "vehicles",
+          "degraded"
+        ],
+        "title": "CatalogOut",
+        "type": "object"
+      },
+      "CreateSessionBody": {
+        "properties": {
+          "mode": {
+            "default": "voice",
+            "title": "Mode",
+            "type": "string"
+          },
+          "passcode": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passcode"
+          },
+          "resume_from": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume From"
+          },
+          "resume_token": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Token"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visitor_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitor Id"
+          }
+        },
+        "title": "CreateSessionBody",
+        "type": "object"
+      },
+      "FacetsOut": {
+        "properties": {
+          "makes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Makes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "makes"
+        ],
+        "title": "FacetsOut",
+        "type": "object"
+      },
+      "Filters": {
+        "additionalProperties": false,
+        "properties": {
+          "body_types": {
+            "items": {
+              "enum": [
+                "hatchback",
+                "suv",
+                "saloon",
+                "estate",
+                "mpv",
+                "coupe",
+                "convertible"
+              ],
+              "type": "string"
+            },
+            "title": "Body Types",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "enum": [
+                "hatchback",
+                "suv",
+                "saloon",
+                "estate",
+                "mpv",
+                "coupe_convertible",
+                "ev",
+                "hybrid",
+                "sports_luxury"
+              ],
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "colours": {
+            "description": "Only show cars in these colours",
+            "items": {
+              "enum": [
+                "black",
+                "white",
+                "grey",
+                "silver",
+                "blue",
+                "red",
+                "green",
+                "yellow",
+                "orange",
+                "brown"
+              ],
+              "type": "string"
+            },
+            "title": "Colours",
+            "type": "array"
+          },
+          "fuel": {
+            "items": {
+              "enum": [
+                "petrol",
+                "diesel",
+                "hybrid",
+                "electric"
+              ],
+              "type": "string"
+            },
+            "title": "Fuel",
+            "type": "array"
+          },
+          "makes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Makes",
+            "type": "array"
+          },
+          "mileage_max": {
+            "anyOf": [
+              {
+                "maximum": 200000.0,
+                "minimum": 1000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Max"
+          },
+          "price_max": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 1000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Max price in GBP (whole pounds)",
+            "title": "Price Max"
+          },
+          "price_min": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Min price in GBP (whole pounds)",
+            "title": "Price Min"
+          },
+          "seats_min": {
+            "anyOf": [
+              {
+                "maximum": 9.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats Min"
+          },
+          "transmission": {
+            "anyOf": [
+              {
+                "enum": [
+                  "manual",
+                  "automatic"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmission"
+          },
+          "ulez_only": {
+            "default": false,
+            "title": "Ulez Only",
+            "type": "boolean"
+          },
+          "year_min": {
+            "anyOf": [
+              {
+                "maximum": 2030.0,
+                "minimum": 2010.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Min"
+          }
+        },
+        "title": "Filters",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImageOut": {
+        "properties": {
+          "attribution_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution Url"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "representative": {
+            "default": true,
+            "title": "Representative",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url",
+          "source"
+        ],
+        "title": "ImageOut",
+        "type": "object"
+      },
+      "LeadBody": {
+        "properties": {
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "kind": {
+            "default": "callback",
+            "enum": [
+              "reserve",
+              "callback",
+              "handoff"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^[+0-9 ()-]{7,20}$",
+            "title": "Phone",
+            "type": "string"
+          },
+          "preferred_time": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Time"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "pattern": "^V\\d{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "consent"
+        ],
+        "title": "LeadBody",
+        "type": "object"
+      },
+      "Ok": {
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "title": "Ok",
+        "type": "object"
+      },
+      "SearchView": {
+        "additionalProperties": false,
+        "description": "The whole search as the filter controls show it. Colour preferences only re-rank, so they have no control.",
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/Filters"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "sort": {
+            "default": "relevance",
+            "enum": [
+              "relevance",
+              "price_asc",
+              "price_desc",
+              "mileage_asc",
+              "year_desc"
+            ],
+            "title": "Sort",
+            "type": "string"
+          }
+        },
+        "title": "SearchView",
+        "type": "object"
+      },
+      "SessionCreated": {
+        "properties": {
+          "ducking": {
+            "default": false,
+            "title": "Ducking",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "resumed": {
+            "title": "Resumed",
+            "type": "boolean"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "ws_token": {
+            "title": "Ws Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "ws_token",
+          "model",
+          "resumed"
+        ],
+        "title": "SessionCreated",
+        "type": "object"
+      },
+      "TextBody": {
+        "properties": {
+          "message_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9-]{8,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TextBody",
+        "type": "object"
+      },
+      "TextOut": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "title": "TextOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VehicleCard": {
+        "additionalProperties": false,
+        "description": "What a tile renders. Facts come from the DB by id, never from model text (ADR-0022).",
+        "properties": {
+          "body_type": {
+            "title": "Body Type",
+            "type": "string"
+          },
+          "colour": {
+            "title": "Colour",
+            "type": "string"
+          },
+          "fuel": {
+            "title": "Fuel",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^V\\d{3}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "make": {
+            "title": "Make",
+            "type": "string"
+          },
+          "mileage": {
+            "title": "Mileage",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "price_gbp": {
+            "title": "Price Gbp",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "status": {
+            "default": "available",
+            "enum": [
+              "available",
+              "reserved",
+              "sold"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "transmission": {
+            "title": "Transmission",
+            "type": "string"
+          },
+          "variant": {
+            "title": "Variant",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "make",
+          "model",
+          "variant",
+          "year",
+          "price_gbp",
+          "mileage",
+          "fuel",
+          "transmission",
+          "body_type",
+          "colour",
+          "seats",
+          "image",
+          "status",
+          "reasons"
+        ],
+        "title": "VehicleCard",
+        "type": "object"
+      },
+      "VehicleDetailOut": {
+        "properties": {
+          "body_type": {
+            "title": "Body Type",
+            "type": "string"
+          },
+          "boot_l": {
+            "title": "Boot L",
+            "type": "integer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "co2_gkm": {
+            "title": "Co2 Gkm",
+            "type": "integer"
+          },
+          "colour": {
+            "title": "Colour",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "doors": {
+            "title": "Doors",
+            "type": "integer"
+          },
+          "engine_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine L"
+          },
+          "ev_range_mi": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ev Range Mi"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "fuel": {
+            "title": "Fuel",
+            "type": "string"
+          },
+          "ideal_for": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ideal For",
+            "type": "array"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageOut"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "insurance_group": {
+            "title": "Insurance Group",
+            "type": "integer"
+          },
+          "make": {
+            "title": "Make",
+            "type": "string"
+          },
+          "mileage": {
+            "title": "Mileage",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_key": {
+            "title": "Model Key",
+            "type": "string"
+          },
+          "mpg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mpg"
+          },
+          "power_hp": {
+            "title": "Power Hp",
+            "type": "integer"
+          },
+          "price_gbp": {
+            "title": "Price Gbp",
+            "type": "integer"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "selling_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Selling Points",
+            "type": "array"
+          },
+          "short_id": {
+            "title": "Short Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "transmission": {
+            "title": "Transmission",
+            "type": "string"
+          },
+          "ulez_compliant": {
+            "title": "Ulez Compliant",
+            "type": "boolean"
+          },
+          "variant": {
+            "title": "Variant",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "short_id",
+          "model_key",
+          "make",
+          "model",
+          "variant",
+          "year",
+          "category",
+          "body_type",
+          "fuel",
+          "transmission",
+          "engine_l",
+          "power_hp",
+          "mileage",
+          "price_gbp",
+          "colour",
+          "doors",
+          "seats",
+          "boot_l",
+          "mpg",
+          "ev_range_mi",
+          "co2_gkm",
+          "insurance_group",
+          "ulez_compliant",
+          "features",
+          "description",
+          "selling_points",
+          "ideal_for",
+          "status",
+          "images"
+        ],
+        "title": "VehicleDetailOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Carsale Voice Assistant",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/session": {
+      "post": {
+        "description": "Step 1: caps + session + signed token. The voice call itself is created by /api/realtime/calls.",
+        "operationId": "post_session_api_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Session",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/session/{session_id}/end": {
+      "post": {
+        "operationId": "end_session_api_session__session_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-session-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response End Session Api Session  Session Id  End Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End Session",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/session/{session_id}/lead": {
+      "post": {
+        "description": "Callback / reservation request: the real retailer outcome of a conversation (ASSUMPTIONS A7).",
+        "operationId": "post_lead_api_session__session_id__lead_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-session-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Lead",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/session/{session_id}/state": {
+      "get": {
+        "operationId": "get_state_api_session__session_id__state_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-session-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Get State Api Session  Session Id  State Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get State",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/session/{session_id}/text": {
+      "post": {
+        "operationId": "post_text_api_session__session_id__text_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-session-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-eval-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Eval-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Text",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/vehicles": {
+      "get": {
+        "operationId": "list_vehicles_api_vehicles_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "price_max",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500000,
+                  "minimum": 1000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Max"
+            }
+          },
+          {
+            "in": "query",
+            "name": "price_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Min"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categories",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categories"
+            }
+          },
+          {
+            "in": "query",
+            "name": "body_types",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Body Types"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fuel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fuel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "transmission",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Transmission"
+            }
+          },
+          {
+            "in": "query",
+            "name": "colours",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Colours"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seats_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9,
+                  "minimum": 2,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seats Min"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2030,
+                  "minimum": 2010,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year Min"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mileage_max",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 200000,
+                  "minimum": 1000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mileage Max"
+            }
+          },
+          {
+            "in": "query",
+            "name": "makes",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Makes"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ulez_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Ulez Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "relevance",
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Vehicles",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/api/vehicles/facets": {
+      "get": {
+        "description": "Choices for filter controls whose options depend on stock.",
+        "operationId": "facets_api_vehicles_facets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Facets",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/api/vehicles/{short_id}": {
+      "get": {
+        "operationId": "get_vehicle_api_vehicles__short_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "short_id",
+            "required": true,
+            "schema": {
+              "title": "Short Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vehicle",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/api/warm": {
+      "post": {
+        "description": "The buyer is hovering over \"Talk to Ava\". No session, no slot, no cost.",
+        "operationId": "post_warm_api_warm_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Warm",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "description": "Liveness: the process answers. Says nothing about dependencies, so a database blip never restarts us.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Healthz Healthz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthz"
+      }
+    },
+    "/readyz": {
+      "get": {
+        "description": "Readiness: database reachable, schema at the head migration, tenant seeded.",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Readyz Readyz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readyz"
+      }
+    }
+  }
+}

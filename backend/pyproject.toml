@@ -1,0 +1,86 @@
+[project]
+name = "carsale-backend"
+version = "0.1.0"
+description = "Automotive voice assistant platform - FastAPI backend"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30",
+  "alembic>=1.14",
+  "pgvector>=0.3.6",
+  "httpx>=0.28",
+  "websockets>=14",
+  "structlog>=24.4",
+  "slowapi>=0.1.9",
+  "python-dotenv>=1.0",
+  "python-multipart>=0.0.18",
+  "itsdangerous>=2.2",
+  "pyyaml>=6",
+  "openai>=3.0",
+  "httpx2>=2",  # the OpenAI SDK's HTTP client; imported to tune its connection pool
+  "mistralai>=3.0",
+  "aiobreaker>=1.2",
+  "cachetools>=6.0",
+  "tenacity>=9.0",
+  "text2num>=3.0",
+  "openai-agents>=0.26",
+  "sqladmin>=0.20",
+  "langfuse>=3.0",
+  "sentry-sdk[fastapi]>=2.19",
+  "asgi-correlation-id>=4.3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-PyYAML>=6",
+]
+scripts = [
+  "pillow>=11",
+  "pyyaml>=6",
+]
+spike = [
+  "aiortc>=1.9",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+# Seeded PRNG is intentional for reproducible synthetic data, not crypto.
+"**/scripts/**" = ["S311", "S603"]  # S603: code generator runs npx on its own files
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["aiobreaker.*", "cachetools.*", "sqladmin.*", "text_to_num.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = ["integration: needs seeded Postgres"]
+testpaths = ["tests"]

@@ -1,0 +1,2 @@
+# the container start script must keep Unix line endings
+*.sh text eol=lf

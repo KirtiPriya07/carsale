@@ -1,0 +1,20 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: carsale-db
+    environment:
+      POSTGRES_USER: carsale
+      POSTGRES_PASSWORD: carsale
+      POSTGRES_DB: carsale
+    ports:
+      - "55432:5432"
+    volumes:
+      - carsale-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carsale -d carsale"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  carsale-pg:

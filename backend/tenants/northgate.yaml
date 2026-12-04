@@ -1,0 +1,23 @@
+# Demo tenant - a FICTIONAL retailer (no real brand is impersonated). See ADR-0025.
+slug: northgate
+name: Ava Motors
+tagline: Quality used cars, handpicked and ready to drive.
+locale: en-GB
+currency: GBP
+persona:
+  name: Ava
+  voice: marin
+branding:
+  primary: "#0F766E"
+  accent: "#F59E0B"
+policies:
+  finance_example:
+    label: "Representative example"
+    apr_percent: 9.9
+    term_months: 48
+    deposit_percent: 10
+    disclaimer: "Illustrative only. Not a quote or personal advice. Finance subject to status."
+  delivery: "Home delivery available across mainland UK; collection from our Leeds site."
+  part_exchange: "We accept part-exchange; a valuation is done by our team after you get in touch."
+  warranty: "All cars come with a 12-month warranty."
+  reservation: "A refundable reservation holds a car for 48 hours. Our team will call to arrange it."
