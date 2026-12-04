@@ -1,0 +1,437 @@
+{
+  "$defs": {
+    "Filters": {
+      "additionalProperties": false,
+      "properties": {
+        "body_types": {
+          "items": {
+            "enum": [
+              "hatchback",
+              "suv",
+              "saloon",
+              "estate",
+              "mpv",
+              "coupe",
+              "convertible"
+            ],
+            "type": "string"
+          },
+          "title": "Body Types",
+          "type": "array"
+        },
+        "categories": {
+          "items": {
+            "enum": [
+              "hatchback",
+              "suv",
+              "saloon",
+              "estate",
+              "mpv",
+              "coupe_convertible",
+              "ev",
+              "hybrid",
+              "sports_luxury"
+            ],
+            "type": "string"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "colours": {
+          "description": "Only show cars in these colours",
+          "items": {
+            "enum": [
+              "black",
+              "white",
+              "grey",
+              "silver",
+              "blue",
+              "red",
+              "green",
+              "yellow",
+              "orange",
+              "brown"
+            ],
+            "type": "string"
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "fuel": {
+          "items": {
+            "enum": [
+              "petrol",
+              "diesel",
+              "hybrid",
+              "electric"
+            ],
+            "type": "string"
+          },
+          "title": "Fuel",
+          "type": "array"
+        },
+        "makes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Makes",
+          "type": "array"
+        },
+        "mileage_max": {
+          "anyOf": [
+            {
+              "maximum": 200000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mileage Max"
+        },
+        "price_max": {
+          "anyOf": [
+            {
+              "maximum": 500000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Max price in GBP (whole pounds)",
+          "title": "Price Max"
+        },
+        "price_min": {
+          "anyOf": [
+            {
+              "maximum": 500000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Min price in GBP (whole pounds)",
+          "title": "Price Min"
+        },
+        "seats_min": {
+          "anyOf": [
+            {
+              "maximum": 9,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seats Min"
+        },
+        "transmission": {
+          "anyOf": [
+            {
+              "enum": [
+                "manual",
+                "automatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transmission"
+        },
+        "ulez_only": {
+          "default": false,
+          "title": "Ulez Only",
+          "type": "boolean"
+        },
+        "year_min": {
+          "anyOf": [
+            {
+              "maximum": 2030,
+              "minimum": 2010,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year Min"
+        }
+      },
+      "title": "Filters",
+      "type": "object"
+    },
+    "SearchDelta": {
+      "additionalProperties": false,
+      "description": "One change to the search. The assistant (update_search) and the buyer's filter controls send the same thing.",
+      "properties": {
+        "clear_query": {
+          "default": false,
+          "title": "Clear Query",
+          "type": "boolean"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lifestyle/intent words for semantic ranking, e.g. 'room for a big dog'",
+          "title": "Query"
+        },
+        "set": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Filters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filters to add or change. Omitted filters are kept."
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "enum": [
+                "relevance",
+                "price_asc",
+                "price_desc",
+                "mileage_asc",
+                "year_desc"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sort"
+        },
+        "unset": {
+          "description": "Filter names to remove, e.g. ['price_max']",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unset",
+          "type": "array"
+        }
+      },
+      "title": "SearchDelta",
+      "type": "object"
+    },
+    "UIAck": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ui.ack",
+          "default": "ui.ack",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "applied",
+            "deferred",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "status"
+      ],
+      "title": "UIAck",
+      "type": "object"
+    },
+    "UIEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "cseq": {
+          "minimum": 0,
+          "title": "Cseq",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "ui.event",
+          "default": "ui.event",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Payload",
+          "type": "object"
+        },
+        "type": {
+          "enum": [
+            "click_vehicle",
+            "open_compare",
+            "open_gallery",
+            "close_overlay",
+            "shortlist_toggle",
+            "engaged",
+            "suggestion_accept",
+            "suggestion_dismiss",
+            "voice_ready",
+            "mic_state",
+            "latency"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cseq",
+        "type"
+      ],
+      "title": "UIEvent",
+      "type": "object"
+    },
+    "UIHeartbeat": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ui.heartbeat",
+          "default": "ui.heartbeat",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "title": "UIHeartbeat",
+      "type": "object"
+    },
+    "UIHello": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ui.hello",
+          "default": "ui.hello",
+          "title": "Kind",
+          "type": "string"
+        },
+        "last_seq": {
+          "default": 0,
+          "title": "Last Seq",
+          "type": "integer"
+        }
+      },
+      "title": "UIHello",
+      "type": "object"
+    },
+    "UISearch": {
+      "additionalProperties": false,
+      "description": "The buyer used a filter control.",
+      "properties": {
+        "cseq": {
+          "minimum": 0,
+          "title": "Cseq",
+          "type": "integer"
+        },
+        "delta": {
+          "$ref": "#/$defs/SearchDelta"
+        },
+        "kind": {
+          "const": "ui.search",
+          "default": "ui.search",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cseq",
+        "delta"
+      ],
+      "title": "UISearch",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "ui.ack": "#/$defs/UIAck",
+      "ui.event": "#/$defs/UIEvent",
+      "ui.heartbeat": "#/$defs/UIHeartbeat",
+      "ui.hello": "#/$defs/UIHello",
+      "ui.search": "#/$defs/UISearch"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/UIEvent"
+    },
+    {
+      "$ref": "#/$defs/UISearch"
+    },
+    {
+      "$ref": "#/$defs/UIAck"
+    },
+    {
+      "$ref": "#/$defs/UIHello"
+    },
+    {
+      "$ref": "#/$defs/UIHeartbeat"
+    }
+  ],
+  "title": "ClientMessage"
+}

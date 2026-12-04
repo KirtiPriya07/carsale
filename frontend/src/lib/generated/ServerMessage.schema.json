@@ -1,0 +1,1129 @@
+{
+  "$defs": {
+    "AssistantMessage": {
+      "additionalProperties": false,
+      "description": "Text-mode reply (voice mode streams captions over the WebRTC data channel instead).",
+      "properties": {
+        "final": {
+          "default": true,
+          "title": "Final",
+          "type": "boolean"
+        },
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "ASSISTANT_MESSAGE",
+          "default": "ASSISTANT_MESSAGE",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "message_id",
+        "text",
+        "final"
+      ],
+      "title": "AssistantMessage",
+      "type": "object"
+    },
+    "Back": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "BACK",
+          "default": "BACK",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Back",
+      "type": "object"
+    },
+    "CausedBy": {
+      "additionalProperties": false,
+      "properties": {
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Call Id"
+        },
+        "user_event_cseq": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Event Cseq"
+        }
+      },
+      "required": [
+        "tool_call_id",
+        "user_event_cseq"
+      ],
+      "title": "CausedBy",
+      "type": "object"
+    },
+    "CloseOverlay": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "CLOSE_OVERLAY",
+          "default": "CLOSE_OVERLAY",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "CloseOverlay",
+      "type": "object"
+    },
+    "DiffRow": {
+      "additionalProperties": false,
+      "properties": {
+        "best_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Index"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "values",
+        "best_index"
+      ],
+      "title": "DiffRow",
+      "type": "object"
+    },
+    "Filters": {
+      "additionalProperties": false,
+      "properties": {
+        "body_types": {
+          "items": {
+            "enum": [
+              "hatchback",
+              "suv",
+              "saloon",
+              "estate",
+              "mpv",
+              "coupe",
+              "convertible"
+            ],
+            "type": "string"
+          },
+          "title": "Body Types",
+          "type": "array"
+        },
+        "categories": {
+          "items": {
+            "enum": [
+              "hatchback",
+              "suv",
+              "saloon",
+              "estate",
+              "mpv",
+              "coupe_convertible",
+              "ev",
+              "hybrid",
+              "sports_luxury"
+            ],
+            "type": "string"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "colours": {
+          "description": "Only show cars in these colours",
+          "items": {
+            "enum": [
+              "black",
+              "white",
+              "grey",
+              "silver",
+              "blue",
+              "red",
+              "green",
+              "yellow",
+              "orange",
+              "brown"
+            ],
+            "type": "string"
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "fuel": {
+          "items": {
+            "enum": [
+              "petrol",
+              "diesel",
+              "hybrid",
+              "electric"
+            ],
+            "type": "string"
+          },
+          "title": "Fuel",
+          "type": "array"
+        },
+        "makes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Makes",
+          "type": "array"
+        },
+        "mileage_max": {
+          "anyOf": [
+            {
+              "maximum": 200000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mileage Max"
+        },
+        "price_max": {
+          "anyOf": [
+            {
+              "maximum": 500000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Max price in GBP (whole pounds)",
+          "title": "Price Max"
+        },
+        "price_min": {
+          "anyOf": [
+            {
+              "maximum": 500000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Min price in GBP (whole pounds)",
+          "title": "Price Min"
+        },
+        "seats_min": {
+          "anyOf": [
+            {
+              "maximum": 9,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seats Min"
+        },
+        "transmission": {
+          "anyOf": [
+            {
+              "enum": [
+                "manual",
+                "automatic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transmission"
+        },
+        "ulez_only": {
+          "default": false,
+          "title": "Ulez Only",
+          "type": "boolean"
+        },
+        "year_min": {
+          "anyOf": [
+            {
+              "maximum": 2030,
+              "minimum": 2010,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year Min"
+        }
+      },
+      "required": [
+        "price_max",
+        "price_min",
+        "categories",
+        "body_types",
+        "fuel",
+        "transmission",
+        "colours",
+        "seats_min",
+        "year_min",
+        "mileage_max",
+        "makes",
+        "ulez_only"
+      ],
+      "title": "Filters",
+      "type": "object"
+    },
+    "FinanceExample": {
+      "additionalProperties": false,
+      "properties": {
+        "apr_percent": {
+          "title": "Apr Percent",
+          "type": "number"
+        },
+        "deposit_gbp": {
+          "title": "Deposit Gbp",
+          "type": "integer"
+        },
+        "disclaimer": {
+          "title": "Disclaimer",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "monthly_gbp": {
+          "title": "Monthly Gbp",
+          "type": "integer"
+        },
+        "price_gbp": {
+          "title": "Price Gbp",
+          "type": "integer"
+        },
+        "term_months": {
+          "title": "Term Months",
+          "type": "integer"
+        },
+        "total_payable_gbp": {
+          "title": "Total Payable Gbp",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label",
+        "price_gbp",
+        "deposit_gbp",
+        "term_months",
+        "apr_percent",
+        "monthly_gbp",
+        "total_payable_gbp",
+        "disclaimer"
+      ],
+      "title": "FinanceExample",
+      "type": "object"
+    },
+    "FocusVehicle": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "FOCUS_VEHICLE",
+          "default": "FOCUS_VEHICLE",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "title": "FocusVehicle",
+      "type": "object"
+    },
+    "Notice": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "budget_warning",
+            "ended",
+            "degraded",
+            "maintenance",
+            "handoff",
+            "info",
+            "rotate",
+            "paused",
+            "to_text"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "type": {
+          "const": "NOTICE",
+          "default": "NOTICE",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "message"
+      ],
+      "title": "Notice",
+      "type": "object"
+    },
+    "OpenCompare": {
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Ids",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/DiffRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "type": {
+          "const": "OPEN_COMPARE",
+          "default": "OPEN_COMPARE",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ids",
+        "rows"
+      ],
+      "title": "OpenCompare",
+      "type": "object"
+    },
+    "OpenDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "OPEN_DETAIL",
+          "default": "OPEN_DETAIL",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "title": "OpenDetail",
+      "type": "object"
+    },
+    "OpenGallery": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "index": {
+          "default": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "tab": {
+          "enum": [
+            "interior",
+            "exterior"
+          ],
+          "title": "Tab",
+          "type": "string"
+        },
+        "type": {
+          "const": "OPEN_GALLERY",
+          "default": "OPEN_GALLERY",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "tab",
+        "index"
+      ],
+      "title": "OpenGallery",
+      "type": "object"
+    },
+    "OpenHandoffForm": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "type": {
+          "const": "OPEN_HANDOFF_FORM",
+          "default": "OPEN_HANDOFF_FORM",
+          "title": "Type",
+          "type": "string"
+        },
+        "vehicle_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vehicle Id"
+        }
+      },
+      "required": [
+        "type",
+        "reason",
+        "vehicle_id"
+      ],
+      "title": "OpenHandoffForm",
+      "type": "object"
+    },
+    "OpenSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "finance": {
+          "$ref": "#/$defs/FinanceExample"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "OPEN_SELECTION",
+          "default": "OPEN_SELECTION",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "finance"
+      ],
+      "title": "OpenSelection",
+      "type": "object"
+    },
+    "ScreenState": {
+      "additionalProperties": false,
+      "description": "Server mirror of what the user actually sees (updated only from acks/events).",
+      "properties": {
+        "focused_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focused Id"
+        },
+        "gallery_tab": {
+          "anyOf": [
+            {
+              "enum": [
+                "interior",
+                "exterior"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gallery Tab"
+        },
+        "grid_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Grid Ids",
+          "type": "array"
+        },
+        "overlay": {
+          "default": "none",
+          "enum": [
+            "none",
+            "detail",
+            "compare",
+            "gallery",
+            "selection",
+            "handoff"
+          ],
+          "title": "Overlay",
+          "type": "string"
+        },
+        "overlay_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Overlay Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "grid_ids",
+        "overlay",
+        "overlay_ids",
+        "gallery_tab",
+        "focused_id"
+      ],
+      "title": "ScreenState",
+      "type": "object"
+    },
+    "SearchPending": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "SEARCH_PENDING",
+          "default": "SEARCH_PENDING",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "SearchPending",
+      "type": "object"
+    },
+    "SearchView": {
+      "additionalProperties": false,
+      "description": "The whole search as the filter controls show it. Colour preferences only re-rank, so they have no control.",
+      "properties": {
+        "filters": {
+          "$ref": "#/$defs/Filters"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "sort": {
+          "default": "relevance",
+          "enum": [
+            "relevance",
+            "price_asc",
+            "price_desc",
+            "mileage_asc",
+            "year_desc"
+          ],
+          "title": "Sort",
+          "type": "string"
+        }
+      },
+      "required": [
+        "filters",
+        "query",
+        "sort"
+      ],
+      "title": "SearchView",
+      "type": "object"
+    },
+    "SetResults": {
+      "additionalProperties": false,
+      "properties": {
+        "highlight_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Highlight Ids",
+          "type": "array"
+        },
+        "relaxed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Relaxed",
+          "type": "array"
+        },
+        "search": {
+          "$ref": "#/$defs/SearchView"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "type": {
+          "const": "SET_RESULTS",
+          "default": "SET_RESULTS",
+          "title": "Type",
+          "type": "string"
+        },
+        "vehicles": {
+          "items": {
+            "$ref": "#/$defs/VehicleCard"
+          },
+          "title": "Vehicles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "search",
+        "vehicles",
+        "total",
+        "relaxed",
+        "highlight_ids"
+      ],
+      "title": "SetResults",
+      "type": "object"
+    },
+    "ShortlistSet": {
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ids",
+          "type": "array"
+        },
+        "type": {
+          "const": "SHORTLIST_SET",
+          "default": "SHORTLIST_SET",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ids"
+      ],
+      "title": "ShortlistSet",
+      "type": "object"
+    },
+    "Snapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "captions": {
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "maxItems": 30,
+          "title": "Captions",
+          "type": "array"
+        },
+        "last_seq": {
+          "title": "Last Seq",
+          "type": "integer"
+        },
+        "screen": {
+          "$ref": "#/$defs/ScreenState"
+        },
+        "search": {
+          "$ref": "#/$defs/SearchView"
+        },
+        "shortlist": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Shortlist",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "type": {
+          "const": "SNAPSHOT",
+          "default": "SNAPSHOT",
+          "title": "Type",
+          "type": "string"
+        },
+        "vehicles": {
+          "items": {
+            "$ref": "#/$defs/VehicleCard"
+          },
+          "title": "Vehicles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "screen",
+        "search",
+        "vehicles",
+        "total",
+        "shortlist",
+        "captions",
+        "last_seq"
+      ],
+      "title": "Snapshot",
+      "type": "object"
+    },
+    "ToolActivity": {
+      "additionalProperties": false,
+      "description": "What the assistant is doing right now, so a wait is never a bare \"thinking\".",
+      "properties": {
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "running",
+            "done",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "type": {
+          "const": "TOOL_ACTIVITY",
+          "default": "TOOL_ACTIVITY",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "call_id",
+        "name",
+        "state"
+      ],
+      "title": "ToolActivity",
+      "type": "object"
+    },
+    "VehicleCard": {
+      "additionalProperties": false,
+      "description": "What a tile renders. Facts come from the DB by id, never from model text (ADR-0022).",
+      "properties": {
+        "body_type": {
+          "title": "Body Type",
+          "type": "string"
+        },
+        "colour": {
+          "title": "Colour",
+          "type": "string"
+        },
+        "fuel": {
+          "title": "Fuel",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^V\\d{3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "image": {
+          "title": "Image",
+          "type": "string"
+        },
+        "make": {
+          "title": "Make",
+          "type": "string"
+        },
+        "mileage": {
+          "title": "Mileage",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "price_gbp": {
+          "title": "Price Gbp",
+          "type": "integer"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "seats": {
+          "title": "Seats",
+          "type": "integer"
+        },
+        "status": {
+          "default": "available",
+          "enum": [
+            "available",
+            "reserved",
+            "sold"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "transmission": {
+          "title": "Transmission",
+          "type": "string"
+        },
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        },
+        "year": {
+          "title": "Year",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "make",
+        "model",
+        "variant",
+        "year",
+        "price_gbp",
+        "mileage",
+        "fuel",
+        "transmission",
+        "body_type",
+        "colour",
+        "seats",
+        "image",
+        "status",
+        "reasons"
+      ],
+      "title": "VehicleCard",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "caption": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Caption"
+    },
+    "caused_by": {
+      "$ref": "#/$defs/CausedBy"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "ui.action",
+      "default": "ui.action",
+      "title": "Kind",
+      "type": "string"
+    },
+    "mode": {
+      "default": "apply",
+      "enum": [
+        "apply",
+        "suggest"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "payload": {
+      "discriminator": {
+        "mapping": {
+          "ASSISTANT_MESSAGE": "#/$defs/AssistantMessage",
+          "BACK": "#/$defs/Back",
+          "CLOSE_OVERLAY": "#/$defs/CloseOverlay",
+          "FOCUS_VEHICLE": "#/$defs/FocusVehicle",
+          "NOTICE": "#/$defs/Notice",
+          "OPEN_COMPARE": "#/$defs/OpenCompare",
+          "OPEN_DETAIL": "#/$defs/OpenDetail",
+          "OPEN_GALLERY": "#/$defs/OpenGallery",
+          "OPEN_HANDOFF_FORM": "#/$defs/OpenHandoffForm",
+          "OPEN_SELECTION": "#/$defs/OpenSelection",
+          "SEARCH_PENDING": "#/$defs/SearchPending",
+          "SET_RESULTS": "#/$defs/SetResults",
+          "SHORTLIST_SET": "#/$defs/ShortlistSet",
+          "SNAPSHOT": "#/$defs/Snapshot",
+          "TOOL_ACTIVITY": "#/$defs/ToolActivity"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SearchPending"
+        },
+        {
+          "$ref": "#/$defs/SetResults"
+        },
+        {
+          "$ref": "#/$defs/FocusVehicle"
+        },
+        {
+          "$ref": "#/$defs/OpenDetail"
+        },
+        {
+          "$ref": "#/$defs/OpenCompare"
+        },
+        {
+          "$ref": "#/$defs/OpenGallery"
+        },
+        {
+          "$ref": "#/$defs/ShortlistSet"
+        },
+        {
+          "$ref": "#/$defs/OpenSelection"
+        },
+        {
+          "$ref": "#/$defs/OpenHandoffForm"
+        },
+        {
+          "$ref": "#/$defs/CloseOverlay"
+        },
+        {
+          "$ref": "#/$defs/Back"
+        },
+        {
+          "$ref": "#/$defs/AssistantMessage"
+        },
+        {
+          "$ref": "#/$defs/ToolActivity"
+        },
+        {
+          "$ref": "#/$defs/Notice"
+        },
+        {
+          "$ref": "#/$defs/Snapshot"
+        }
+      ],
+      "title": "Payload"
+    },
+    "seq": {
+      "title": "Seq",
+      "type": "integer"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "agent",
+        "user",
+        "system"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "string"
+    },
+    "v": {
+      "const": 1,
+      "default": 1,
+      "title": "V",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "v",
+    "kind",
+    "id",
+    "session_id",
+    "seq",
+    "source",
+    "mode",
+    "caused_by",
+    "caption",
+    "payload",
+    "ts"
+  ],
+  "title": "ServerMessage",
+  "type": "object"
+}

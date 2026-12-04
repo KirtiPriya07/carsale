@@ -1,0 +1,92 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+{% set pct = (d.spend_today / d.daily_cap * 100) if d.daily_cap else 0 %}
+<div class="container-xl py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Overview</h2>
+    <span class="text-muted">Live from Postgres · budgets are enforced from this ledger, not from a third party</span>
+  </div>
+
+  {% if d.leads_24h %}
+  <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+    <strong>📞 {{ d.leads_24h }} callback request{{ 's' if d.leads_24h != 1 else '' }} in the last 24 hours</strong>
+    <a class="btn btn-sm btn-warning" href="/admin/lead/list">View all</a>
+  </div>
+  {% endif %}
+
+  <div class="card mb-3"><div class="card-header"><h3 class="card-title">Callback requests</h3></div>
+    <div class="table-responsive"><table class="table table-vcenter card-table table-hover">
+      <thead><tr><th>Requested</th><th>Type</th><th>Name</th><th>Phone</th><th>Best time</th><th>Car</th><th></th></tr></thead>
+      <tbody>{% for r in d.callbacks %}<tr>
+        <td>{{ r.requested }}</td><td>{{ r.kind }}</td><td>{{ r.name or '—' }}</td><td>{{ r.phone or '—' }}</td><td>{{ r.preferred_time or '—' }}</td><td>{{ r.car or '—' }}</td>
+        <td><a class="btn btn-sm btn-primary" href="/admin/transcript/{{ r.session_id }}">Transcript</a></td></tr>
+      {% else %}<tr><td colspan="7" class="text-muted">No callback requests yet.</td></tr>{% endfor %}</tbody></table></div></div>
+
+  <div class="row row-cards mb-3">
+    <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+      <div class="subheader">Spend today</div>
+      <div class="h2 mb-1">${{ '%.3f' % d.spend_today }} <small class="text-muted">/ ${{ d.daily_cap }}</small></div>
+      <div class="progress progress-sm"><div class="progress-bar {{ 'bg-danger' if pct > 80 else 'bg-teal' }}" style="width: {{ [pct,100]|min }}%"></div></div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+      <div class="subheader">Active sessions</div>
+      <div class="h2 m-0">{{ d.active_now }} <small class="text-muted">/ {{ d.concurrency_cap }} cap</small></div>
+      <div class="text-muted">{{ d.sessions_today }} started today</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+      <div class="subheader">Tool latency (p50 / p95)</div>
+      <div class="h2 m-0">{{ '%.0f' % (d.tool_p50 or 0) }} / {{ '%.0f' % (d.tool_p95 or 0) }} <small class="text-muted">ms</small></div>
+      <div class="text-muted">{{ d.tool_n }} tool calls</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+      <div class="subheader">Needs attention (24h)</div>
+      <div class="h3 m-0">
+        <a href="/admin/demand-gap/list" class="text-reset">{{ d.demand_new }} new demand gaps</a><br>
+        <a href="/admin/security-event/list" class="text-reset">{{ d.security_24h }} security events</a>
+      </div>
+    </div></div></div>
+  </div>
+
+  <div class="row row-cards mb-3">
+    <div class="col-lg-7"><div class="card"><div class="card-header"><h3 class="card-title">Cost &amp; tokens, last 7 days</h3></div>
+      <div class="card-body"><canvas id="spend" height="120"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-header"><h3 class="card-title">Guard activity</h3></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Kind</th><th>Action</th><th class="text-end">Count</th></tr></thead>
+        <tbody>{% for r in d.security_kinds %}<tr><td>{{ r.kind }}</td><td><span class="badge bg-red-lt">{{ r.action }}</span></td><td class="text-end">{{ r.n }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-muted">No flagged messages yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  </div>
+
+  <div class="card mb-3"><div class="card-header"><h3 class="card-title">What the buyer waits for, last 7 days (measured in the browser)</h3></div>
+    <div class="table-responsive"><table class="table table-vcenter card-table">
+      <thead><tr><th>Metric</th><th class="text-end">Samples</th><th class="text-end">p50 (ms)</th><th class="text-end">p95 (ms)</th></tr></thead>
+      <tbody>{% for r in d.voice_latency %}<tr><td>{{ r.metric }}</td><td class="text-end">{{ r.n }}</td><td class="text-end">{{ '%.0f' % r.p50 }}</td><td class="text-end">{{ '%.0f' % r.p95 }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted">No measurements yet.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-footer text-muted">ttfa: end of buyer speech to first audio (target p50 &lt; 1000). connect_*: from the click that starts the assistant.</div></div>
+
+  <div class="card mb-3"><div class="card-header"><h3 class="card-title">Spend by provider / model / purpose</h3></div>
+    <div class="table-responsive"><table class="table table-vcenter card-table">
+      <thead><tr><th>Provider</th><th>Model</th><th>Purpose</th><th class="text-end">Calls</th><th class="text-end">Tokens</th><th class="text-end">Cost (USD)</th></tr></thead>
+      <tbody>{% for r in d.by_purpose %}<tr><td>{{ r.provider }}</td><td>{{ r.model }}</td><td>{{ r.purpose }}</td>
+        <td class="text-end">{{ r.calls }}</td><td class="text-end">{{ '{:,}'.format(r.tokens or 0) }}</td><td class="text-end">${{ r.cost }}</td></tr>{% endfor %}</tbody></table></div></div>
+
+  <div class="card"><div class="card-header"><h3 class="card-title">Recent sessions</h3></div>
+    <div class="table-responsive"><table class="table table-vcenter card-table table-hover">
+      <thead><tr><th>Started</th><th>Buyer</th><th>Mode</th><th>Status</th><th>Ended because</th><th class="text-end">Tokens</th><th class="text-end">Cost</th><th class="text-end">Strikes</th><th></th></tr></thead>
+      <tbody>{% for r in d.recent %}<tr>
+        <td>{{ r.started }}</td><td>{{ r.buyer or '—' }}</td><td>{{ r.mode }}</td><td>{{ r.status }}</td><td>{{ r.ended_reason or '' }}</td>
+        <td class="text-end">{{ '{:,}'.format(r.tokens) }}</td><td class="text-end">${{ '%.4f' % r.cost_usd }}</td>
+        <td class="text-end">{% if r.strikes %}<span class="badge bg-red-lt">{{ r.strikes }}</span>{% else %}0{% endif %}</td>
+        <td><a class="btn btn-sm btn-primary" href="/admin/transcript/{{ r.id }}">Transcript</a></td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const days = {{ d.by_day | tojson }};
+  new Chart(document.getElementById('spend'), {
+    data: { labels: days.map(x => x.label), datasets: [
+      { type: 'bar', label: 'Cost (USD)', data: days.map(x => Number(x.cost)), backgroundColor: '#2fb344', yAxisID: 'y' },
+      { type: 'line', label: 'Tokens', data: days.map(x => Number(x.tokens)), borderColor: '#206bc4', yAxisID: 'y1' } ] },
+    options: { scales: { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } } }
+  });
+</script>
+{% endblock %}

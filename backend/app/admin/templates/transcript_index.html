@@ -1,0 +1,16 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="container-xl py-3">
+  <h2>Transcripts</h2>
+  <form class="row g-2 mb-3" method="get" action="/admin/transcript">
+    <div class="col-md-6"><input class="form-control" name="id" placeholder="Paste a session id"></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Open</button></div>
+  </form>
+  <div class="card"><div class="table-responsive"><table class="table table-vcenter card-table table-hover">
+    <thead><tr><th>Started</th><th>Session</th><th>Buyer</th><th>Mode</th><th>Ended because</th><th class="text-end">Cost</th><th class="text-end">Strikes</th><th></th></tr></thead>
+    <tbody>{% for s in sessions %}<tr>
+      <td>{{ s.started_at.strftime('%m-%d %H:%M') }}</td><td><a href="/admin/transcript/{{ s.id }}"><code>{{ s.id|string }}</code></a></td><td>{{ s.buyer_name or '—' }}{% if s.id in asked %} <span class="badge bg-yellow-lt">📞 callback</span>{% endif %}</td><td>{{ s.mode }}</td><td>{{ s.ended_reason or s.status }}</td>
+      <td class="text-end">${{ '%.4f' % (s.cost_usd or 0) }}</td><td class="text-end">{{ s.strikes }}</td>
+      <td><a class="btn btn-sm btn-primary" href="/admin/transcript/{{ s.id }}">Open</a></td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}
