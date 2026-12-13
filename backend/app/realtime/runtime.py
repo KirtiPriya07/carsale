@@ -22,7 +22,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from app.core.config import get_settings
 from app.db.base import SessionLocal
 from app.domain.intent import wants_reset
-from app.domain.layout import describe_rows
+from app.domain.layout import describe_rows, scroll_position
 from app.domain.search import SearchState
 from app.domain.session import SessionAggregate, forget_needs, stated_name
 from app.events.bus import Event, bus
@@ -82,6 +82,8 @@ SIDEBAND_WAIT_S = 8.0  # typed input right after connecting waits this long for 
 # measured in the browser, where the audio is (milliseconds)
 LATENCY_METRICS = ("connect_session", "connect_call", "connect_greeting", "ttfa", "speech_to_results", "reply_text")
 LATENCY_MAX_MS = 120_000
+MAX_GRID = 48  # the most cars the storefront ever shows at once
+MEASURE_WAIT_S = 1.5  # longest a reply waits for the browser to report what new results look like
 
 
 @dataclass
@@ -152,6 +154,10 @@ class SessionRuntime:
         self._note_n = 0
         self._note_id: str | None = None
         self._last_note = ""
+        self._note_lock = asyncio.Lock()
+        self._results_seq = 0  # the action that put the current results on screen
+        self._measured = asyncio.Event()  # cleared from new results until the browser says what of them shows
+        self._measured.set()
         self._mic_muted = False
         self._wrapped_up = False
         self._greeted = False
@@ -288,6 +294,10 @@ class SessionRuntime:
         })
         if isinstance(payload, SetResults):
             self._cards.update({c.id: c for c in payload.vehicles})  # an offered search must not unname the grid
+            if mode == "apply":
+                self._results_seq = action.seq
+                if self.sockets:
+                    self._measured.clear()
         await self._send_ui(action)
         await self.log("ui_action", {"type": action.payload.type, "mode": mode, "source": source, "seq": action.seq,
                                      "caption": caption}, key=f"ui:{action.id}")
@@ -312,17 +322,24 @@ class SessionRuntime:
             await self._send_ui(UIAction(session_id=str(self.agg.session_id), seq=self.agg.next_seq(),
                                          source="agent", payload=payload))
 
+    async def load_cards(self, ids: list[str] | None = None) -> None:
+        """Every car on screen must be nameable, however it got there (resume, reconnect, the buyer's own filters)."""
+        screen = self.agg.screen
+        wanted = ids if ids is not None else [*screen.grid_ids, *screen.overlay_ids, *self.agg.shortlist]
+        missing = [i for i in dict.fromkeys(wanted) if i not in self._cards]
+        if not missing:
+            return
+        async with SessionLocal() as db:
+            found = await get_by_short_ids(db, self.agg.tenant_id, missing)
+            imgs = await images_for(db, [v.model_key for v in found.values()])
+        self._cards.update({i: card_from_vehicle(v, hero_image(imgs.get(v.model_key), v.colour))
+                            for i, v in found.items()})
+
     async def build_snapshot(self) -> UIAction:
         agg = self.agg
         ids = list(agg.screen.grid_ids)
-        cards: list[VehicleCard] = []
-        if ids:
-            async with SessionLocal() as db:
-                found = await get_by_short_ids(db, agg.tenant_id, ids)
-                imgs = await images_for(db, [v.model_key for v in found.values()])
-            cards = [card_from_vehicle(v, hero_image(imgs.get(v.model_key), v.colour))
-                     for i in ids if (v := found.get(i))]
-        self._cards = {c.id: c for c in cards}
+        await self.load_cards(ids)
+        cards = [self._cards[i] for i in ids if i in self._cards]
         snap = Snapshot(screen=agg.screen, search=SearchView.of(agg.search), vehicles=cards,
                         total=agg.last_total or len(cards), shortlist=agg.shortlist,
                         captions=self._captions[-HISTORY_CAPTIONS:], last_seq=agg.seq)
@@ -355,17 +372,13 @@ class SessionRuntime:
 
     # ------------------------------------------------------------------ manual (user) actions
     async def on_user_event(self, ev: UIEvent) -> None:
+        if ev.type == "viewport":  # latest wins and repeating it is harmless, so no replay filter
+            await self._on_viewport(ev.payload)
+            return
         if ev.cseq in self._cseq_seen:  # outbox replay after reconnect: idempotent
             return
         self._cseq_seen.add(ev.cseq)
         agg, p, now = self.agg, ev.payload, time.monotonic()
-        if ev.type == "viewport":
-            ids, columns = p.get("ids"), p.get("columns")
-            if isinstance(ids, list) and isinstance(columns, int) and 1 <= columns <= 8:
-                visible = [i for i in ids if i in agg.screen.grid_ids]
-                agg.screen = agg.screen.model_copy(update={"visible_ids": visible, "columns": columns})
-                await self.inject_screen_note()  # not saved here: the browser sends it again on every connect
-            return
         if ev.type == "engaged":
             self._engaged_at = now
             return
@@ -423,6 +436,25 @@ class SessionRuntime:
         await self.inject_screen_note()
         await store.save_aggregate(agg)
 
+    async def _on_viewport(self, p: dict[str, str | int | bool | list[str] | None]) -> None:
+        """What the browser measured: the grid in order, the cars on screen, those cut off, and cars per row."""
+        ids, part, grid, columns = p.get("ids"), p.get("part"), p.get("grid"), p.get("columns")
+        rev = p.get("rev")  # which results the browser was showing when it measured
+        if not isinstance(rev, int) or rev < self._results_seq:
+            return  # sent before the latest results reached it: the old grid must not replace the new one
+        if not (isinstance(ids, list) and isinstance(part, list) and isinstance(grid, list)
+                and isinstance(columns, int) and 1 <= columns <= 8):
+            return
+        grid = grid[:MAX_GRID]
+        await self.load_cards(grid)
+        grid = [i for i in grid if i in self._cards]  # only cars that exist
+        visible = [i for i in grid if i in ids]
+        self.agg.screen = self.agg.screen.model_copy(update={
+            "grid_ids": grid, "visible_ids": visible, "partial_ids": [i for i in visible if i in part],
+            "columns": columns})
+        self._measured.set()
+        await self.inject_screen_note()  # not saved here: the browser sends it again on every connect
+
     def _event_key(self, cseq: int) -> str:
         return f"uievt:{self.agg.session_id}:{self._epoch}:{cseq}"
 
@@ -459,14 +491,17 @@ class SessionRuntime:
         a = self.agg
         names = {cid: f"{c.year} {c.make} {c.model} £{c.price_gbp:,} {c.colour}" for cid, c in self._cards.items()}
         total = a.last_total or len(a.screen.grid_ids)
-        rows = describe_rows(a.screen.grid_ids, a.screen.visible_ids, a.screen.columns, names) if (
-            a.screen.columns) else ""
-        if rows:
-            parts = [f"on their screen now ({total} cars in results), {rows}"]
+        screen = a.screen
+        short = {cid: f"{c.make} {c.model} {c.colour}" for cid, c in self._cards.items()}
+        grid = "; ".join(f"#{n} {cid} {names[cid]}" for n, cid in enumerate(a.screen.grid_ids, 1) if cid in names)
+        if screen.columns:
+            parts = ["scroll: " + scroll_position(screen.grid_ids, screen.visible_ids, screen.partial_ids)]
+            if rows := describe_rows(screen.grid_ids, screen.visible_ids, screen.columns, short, screen.partial_ids):
+                parts.append(f"in view now: {rows}")
         else:
-            grid = "; ".join(f"{i + 1}={cid} {names[cid]}" for i, cid in enumerate(a.screen.grid_ids[:6])
-                             if cid in names)
-            parts = [f"grid({total} cars; first six, screen layout unknown): {grid or 'empty'}"]
+            parts = ["scroll: not measured yet"]
+        parts.append(f"ALL cars in their grid ({len(a.screen.grid_ids)} of {total} matches), in order: "
+                     f"{grid or 'none'}")
         if a.screen.overlay != "none":
             shown = ", ".join(f"{i} {names.get(i, '')}".strip() for i in a.screen.overlay_ids)
             parts.append(f"overlay: {a.screen.overlay}, left to right: {shown}"
@@ -497,15 +532,20 @@ class SessionRuntime:
         """Exactly ONE live [screen] note in the model's context: delete the old, add the new (ADR-0021)."""
         if self.sb is None or not self.sb.connected:
             return
+        async with self._note_lock:  # two at once would leave an old note, with old numbers, in the model's context
+            await self._replace_note(self.sb)
+
+    async def _replace_note(self, sb: Sideband) -> None:
+        await self.load_cards()
         text = self.screen_note()
         if text == self._last_note:
             return
         if self._note_id:
-            await self.sb.send({"type": "conversation.item.delete", "item_id": self._note_id})
+            await sb.send({"type": "conversation.item.delete", "item_id": self._note_id})
         self._note_n += 1
         self._note_id = f"screen{self._note_n}"
         self._last_note = text
-        await self.sb.send({"type": "conversation.item.create", "item": {
+        await sb.send({"type": "conversation.item.create", "item": {
             "id": self._note_id, "type": "message", "role": "system",
             "content": [{"type": "input_text", "text": text}]}})
 
@@ -680,6 +720,9 @@ class SessionRuntime:
         the same turn several times (and raised conversation_already_has_active_response)."""
         try:
             await asyncio.gather(*tools, return_exceptions=True)
+            with contextlib.suppress(TimeoutError):  # after a search, reply once the browser has seen the result
+                await asyncio.wait_for(self._measured.wait(), timeout=MEASURE_WAIT_S)
+            self._measured.set()
             await self.inject_screen_note()
             if reply and not self._buyer_speaking:  # interrupted or talking: their new turn gets its own response
                 await self.create_response()

@@ -149,6 +149,7 @@ async def _turn(rt: SessionRuntime, user_text: str) -> str:
 
 async def _answer(rt: SessionRuntime, items: list[Any], stream_id: str | None) -> tuple[str, list[Any]]:
     settings = get_settings()
+    await rt.load_cards()
     result = Runner.run_streamed(
         build_agent(rt), input=items, max_turns=6,
         run_config=RunConfig(

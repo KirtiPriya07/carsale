@@ -142,6 +142,7 @@ export type GalleryTab = ("interior" | "exterior") | null;
 export type GridIds = string[];
 export type Overlay = "none" | "detail" | "compare" | "gallery" | "selection" | "handoff";
 export type OverlayIds = string[];
+export type PartialIds = string[];
 export type VisibleIds = string[];
 export type Shortlist = string[];
 export type Total1 = number;
@@ -403,5 +404,6 @@ export interface ScreenState {
   grid_ids: GridIds;
   overlay: Overlay;
   overlay_ids: OverlayIds;
+  partial_ids: PartialIds;
   visible_ids: VisibleIds;
 }

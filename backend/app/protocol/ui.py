@@ -76,7 +76,8 @@ class ScreenState(_M):
     focused_id: str | None = None
     # the layout as the browser reports it, so "second from the left" means what the buyer sees
     visible_ids: list[str] = Field(default_factory=list)  # grid cars on their screen now, in grid order
-    columns: int = 0  # cars per row; 0 = not reported yet
+    partial_ids: list[str] = Field(default_factory=list)  # those of them that are cut off
+    columns: int = 0  # cars per row; 0 = not measured since the results last changed
 
 
 # ----------------------------------------------------------------------------- action payloads

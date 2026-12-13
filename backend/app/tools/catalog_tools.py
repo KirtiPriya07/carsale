@@ -130,6 +130,8 @@ async def update_search(ctx: ToolContext, a: UpdateSearchArgs) -> ToolResult:
              "miles": c.row["mileage"], "colour": c.row["colour"], "why": c.reasons}
             for i, c in enumerate(res.ranked[:MODEL_RESULTS])
         ],
+        # the rest of the grid, briefly: the buyer can see these and will name them
+        "also_on_screen": [f"{c.id} {c.year} {c.make} {c.model} £{c.price_gbp}" for c in done.cards[MODEL_RESULTS:]],
         "confidence": res.confidence,
     }
     if a.clear_all:

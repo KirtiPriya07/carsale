@@ -28,6 +28,7 @@ const WARM_EVERY_MS = 60_000;
 const DUCK_VOLUME = 0.2;
 const DUCK_MAX_MS = 3000;
 type Stored = { id: string; token: string; typed?: boolean }; // typed: a chat without voice
+export type Layout = { grid: string[]; ids: string[]; part: string[]; columns: number; rev: number }; // part: cut off, within ids
 type Transport = import("@openai/agents-realtime").OpenAIRealtimeWebRTC;
 
 const read = (): Stored | null => {
@@ -63,7 +64,7 @@ function speaker(muted: boolean): HTMLAudioElement {
 class AssistantController {
   private transport: Transport | null = null;
   private socket: UiSocket | null = null;
-  private layout: { ids: string[]; columns: number } | null = null; // the grid as last seen on screen
+  private layout: Layout | null = null; // the grid as last seen on screen
   private mic: MediaStream | null = null;
   private audioEl: HTMLAudioElement | null = null;
   private token: string | null = null;
@@ -576,8 +577,8 @@ class AssistantController {
     else if (kind === "none") this.uiEvent("close_overlay");
   }
 
-  viewport(ids: string[], columns: number): void {
-    this.layout = { ids, columns };
+  viewport(layout: Layout): void {
+    this.layout = layout;
     this.uiEvent("viewport", this.layout);
   }
 

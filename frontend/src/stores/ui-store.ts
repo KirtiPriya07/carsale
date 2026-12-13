@@ -111,6 +111,7 @@ interface UIState {
   driver: "agent" | "user" | null;
   driverAt: number;
   lastSeq: number;
+  resultsSeq: number; // the server action whose results the grid is showing
   resumable: boolean;
   textOnly: boolean;
   micMuted: boolean;
@@ -172,6 +173,7 @@ export const useUI = create<UIState>((set, get) => ({
   driver: null,
   driverAt: 0,
   lastSeq: 0,
+  resultsSeq: 0,
   resumable: false,
   textOnly: false,
   micMuted: false,
@@ -199,7 +201,7 @@ export const useUI = create<UIState>((set, get) => ({
     const previous = get().sessionId;
     if (sessionId && sessionId !== previous) {
       seen.clear();
-      set({ sessionId, lastSeq: 0, searchCseq: 0 });
+      set({ sessionId, lastSeq: 0, resultsSeq: 0, searchCseq: 0 });
     } else set({ sessionId });
   },
   setResumable: (resumable) => set({ resumable }),
@@ -243,6 +245,7 @@ export const useUI = create<UIState>((set, get) => ({
         const close = ((agent && !byControl) || local) && CAR_VIEWS.has(get().overlay.kind) && !typingInDialog();
         set({
           ...base,
+          resultsSeq: m.seq,
           ...(close ? { overlay: NO_OVERLAY, history: [...get().history, get().overlay].slice(-10) } : {}),
           // not for the answer to the buyer's own filter click; yes for an offer they accepted
           revealTick: get().revealTick + ((agent && !byControl) || local ? 1 : 0),
@@ -302,6 +305,7 @@ export const useUI = create<UIState>((set, get) => ({
         const s = p.screen;
         set({
           lastSeq: p.last_seq,
+          resultsSeq: p.last_seq,
           vehicles: p.vehicles,
           search: p.search,
           aiChanged: get().aiChanged.filter((k) => !changedKeys(get().search, p.search).includes(k)),

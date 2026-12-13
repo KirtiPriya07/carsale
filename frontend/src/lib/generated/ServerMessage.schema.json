@@ -645,6 +645,13 @@
           "title": "Overlay Ids",
           "type": "array"
         },
+        "partial_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Partial Ids",
+          "type": "array"
+        },
         "visible_ids": {
           "items": {
             "type": "string"
@@ -660,6 +667,7 @@
         "gallery_tab",
         "focused_id",
         "visible_ids",
+        "partial_ids",
         "columns"
       ],
       "title": "ScreenState",
