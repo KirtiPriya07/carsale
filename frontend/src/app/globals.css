@@ -143,3 +143,13 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* wake-up screen (features/wake). The short fade-in delay keeps it from flashing on visitors who skip it. */
+.wake { animation: wake-in 0.3s 0.2s both; }
+.wake-road { background: repeating-linear-gradient(90deg, var(--ink-3) 0 26px, transparent 26px 52px); animation: wake-road 0.5s linear infinite; }
+.wake-wheel { animation: wake-spin 0.7s linear infinite; }
+.wake-bob { animation: wake-bob 2.4s ease-in-out infinite alternate; }
+@keyframes wake-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wake-road { to { background-position-x: -52px; } }
+@keyframes wake-spin { to { transform: rotate(360deg); } }
+@keyframes wake-bob { from { translate: 0 -6px; } to { translate: 0 8px; } }

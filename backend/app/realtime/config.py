@@ -13,7 +13,7 @@ from app.core.config import BACKEND_ROOT, get_settings
 from app.tools import catalog_tools  # noqa: F401  (registers tools)
 from app.tools.base import registry
 
-PROMPT_VERSION = "agent_v9"
+PROMPT_VERSION = "agent_v10"
 PROMPT_DIR = BACKEND_ROOT / "app" / "prompts"
 MAX_OUTPUT_TOKENS = 1000  # per response: keeps replies short (cost + conversational feel)
 # Safety net behind the session profile handoff (ADR-0030): the provider drops old turns, it never summarises them.

@@ -42,7 +42,7 @@ def plain(text: str) -> str:
 WELCOME_BACK = "Welcome back. We can pick up where we left off."
 
 GREETING = (
-    "Hi, I'm Ava, an AI car specialist at {retailer}. I can search our stock and put cars on your screen "
+    "Hi, I'm {persona}, your car specialist at {retailer}. I can search our stock and put cars on your screen "
     "while we chat. Who am I speaking with?"
 )
 
@@ -68,14 +68,15 @@ def build_agent(rt: SessionRuntime) -> Agent[Any]:
     s = get_settings()
     return Agent(
         name=rt.agg.tenant.get("persona", {}).get("name", "Ava"),
-        # the name goes last, after the cacheable prefix: a text chat gets no [screen] note to carry it
-        instructions=f"{tenant_instructions(rt.agg.tenant, rt.resume_context)}{TEXT_ADDENDUM}\n\n{rt.name_note()}",
+        # the screen goes last, after the cacheable prefix: it changes from turn to turn
+        instructions=f"{tenant_instructions(rt.agg.tenant, rt.resume_context)}{TEXT_ADDENDUM}\n\n{rt.screen_note()}",
         tools=_tools(rt), model=s.openai_text_fallback_model,
         model_settings=ModelSettings(temperature=0.4, max_tokens=400))
 
 
 def greeting(rt: SessionRuntime) -> str:
-    return GREETING.format(retailer=rt.agg.tenant.get("name", "our dealership"))
+    return GREETING.format(persona=rt.agg.tenant.get("persona", {}).get("name", "Ava"),
+                           retailer=rt.agg.tenant.get("name", "our dealership"))
 
 
 PRICE_FALLBACK = "Sorry, I nearly quoted a wrong figure there. The prices shown on screen are the correct ones."
@@ -109,7 +110,7 @@ async def _turn(rt: SessionRuntime, user_text: str) -> str:
     rt.turn += 1
     rt.tool_trace.clear()
     rt.last_guard = None
-    rt._note_handoff_intent(user_text)  # noqa: SLF001
+    rt._note_intents(user_text)  # noqa: SLF001
     await rt.log("user_utterance", {"text": user_text, "mode": "text"})
     rt._captions.append({"role": "user", "text": user_text})  # noqa: SLF001
     allowed, canned = await rt.guard_user_text(user_text, "text")
@@ -139,6 +140,7 @@ async def _turn(rt: SessionRuntime, user_text: str) -> str:
     rt.text_history = recent(history)
     await _say(rt, reply, mid)
     await rt.ensure_handoff()  # the form must exist if the reply promises one
+    await rt.ensure_reset()  # likewise "I've cleared it"
     (tokens, cost), rt.unbilled = rt.unbilled, (0, 0.0)
     if tokens:  # after the reply: reaching the cap must not swallow the answer that reached it
         await rt.spend(tokens, cost)

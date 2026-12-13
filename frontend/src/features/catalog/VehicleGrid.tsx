@@ -5,14 +5,17 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { mentionsCar } from "@/features/assistant/chat-text";
 import { useUI } from "@/stores/ui-store";
+import { useViewportReport } from "./useViewportReport";
 import { VehicleTile } from "./VehicleTile";
 
 const HAND_SCROLL_MS = 1500;
 
 /** Results grid. The shimmer appears the instant the model starts a search (SEARCH_PENDING), hiding tool latency. */
 export function VehicleGrid({ onOpen, onToggleShortlist }: { onOpen: (id: string) => void; onToggleShortlist: (id: string) => void }) {
-  const { vehicles, pending, highlightIds, focusedId, focusTick, revealTick, captions, shortlist, mode } = useUI();
+  const { vehicles, pending, highlightIds, focusedId, focusTick, revealTick, captions, shortlist, mode, overlay } = useUI();
   const assist = mode !== "browse" && mode !== "degraded" && mode !== "ended";
+
+  useViewportReport(vehicles, assist, overlay.kind !== "none");
 
   const scrolledByHand = useRef(0);
   useEffect(() => {

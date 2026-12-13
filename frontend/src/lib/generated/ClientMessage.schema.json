@@ -179,6 +179,12 @@
       "additionalProperties": false,
       "description": "One change to the search. The assistant (update_search) and the buyer's filter controls send the same thing.",
       "properties": {
+        "clear_all": {
+          "default": false,
+          "description": "Start over: remove EVERY filter, search wording, colour preference and sort, then apply 'set'. Use when they ask to reset, clear or remove everything, or to start again.",
+          "title": "Clear All",
+          "type": "boolean"
+        },
         "clear_query": {
           "default": false,
           "title": "Clear Query",
@@ -335,7 +341,8 @@
             "suggestion_dismiss",
             "voice_ready",
             "mic_state",
-            "latency"
+            "latency",
+            "viewport"
           ],
           "title": "Type",
           "type": "string"

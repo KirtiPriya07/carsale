@@ -15,7 +15,8 @@ export const EMPTY_SEARCH: SearchView = {
   sort: "relevance",
 };
 
-export function applyDelta(s: SearchView, d: SearchDelta): SearchView {
+export function applyDelta(current: SearchView, d: SearchDelta): SearchView {
+  const s = d.clear_all ? EMPTY_SEARCH : current;
   const cleared = Object.fromEntries((d.unset ?? []).map((k) => [k, EMPTY_SEARCH.filters[k as FilterKey]]));
   return {
     filters: { ...s.filters, ...cleared, ...d.set } as SearchView["filters"],
@@ -31,6 +32,7 @@ export function replaceWith(s: SearchView): SearchDelta {
 
 export function touchedKeys(d: SearchDelta): SearchKey[] {
   const keys = [...Object.keys(d.set ?? {}), ...(d.unset ?? [])] as SearchKey[];
+  if (d.clear_all) keys.push(...(Object.keys(EMPTY_SEARCH.filters) as SearchKey[]), "query", "sort");
   if (d.query || d.clear_query) keys.push("query");
   if (d.sort) keys.push("sort");
   return keys;

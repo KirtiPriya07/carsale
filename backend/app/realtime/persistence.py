@@ -7,7 +7,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import String, cast, delete, func, literal, select, update
 from sqlalchemy.dialects.sqlite import insert
 
 from app.db.base import SessionLocal
@@ -165,6 +165,12 @@ async def purge_expired(days: int) -> int:
             result = await db.execute(delete(model).where(model.session_id.in_(old)))
             removed += int(getattr(result, "rowcount", 0) or 0)
         await db.execute(update(Lead).where(Lead.created_at < cutoff).values(phone=None, name=None, summary=""))
+        # Unmet requests keep their count; the buyer's words (also in the key) and session links go. The words are
+        # from the first sighting, so age is first_seen; asking again afterwards starts a new row.
+        expired_key = literal("expired:") + cast(DemandGap.id, String)
+        await db.execute(update(DemandGap).where(
+            DemandGap.first_seen < cutoff, DemandGap.normalized_key.not_like("expired:%"),
+        ).values(raw_text="", filters={}, session_ids=[], normalized_key=expired_key))
         await db.commit()
     return removed
 

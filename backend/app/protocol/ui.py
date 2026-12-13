@@ -74,6 +74,9 @@ class ScreenState(_M):
     overlay_ids: list[str] = Field(default_factory=list)
     gallery_tab: Literal["interior", "exterior"] | None = None
     focused_id: str | None = None
+    # the layout as the browser reports it, so "second from the left" means what the buyer sees
+    visible_ids: list[str] = Field(default_factory=list)  # grid cars on their screen now, in grid order
+    columns: int = 0  # cars per row; 0 = not reported yet
 
 
 # ----------------------------------------------------------------------------- action payloads
@@ -228,7 +231,7 @@ class UIEvent(_M):
     cseq: int = Field(ge=0)
     type: Literal["click_vehicle", "open_compare", "open_gallery",
                   "close_overlay", "shortlist_toggle", "engaged", "suggestion_accept", "suggestion_dismiss",
-                  "voice_ready", "mic_state", "latency"]
+                  "voice_ready", "mic_state", "latency", "viewport"]
     payload: dict[str, str | int | bool | list[str] | None] = Field(default_factory=dict)
 
 

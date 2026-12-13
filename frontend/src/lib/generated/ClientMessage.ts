@@ -13,8 +13,13 @@ export type Type =
   | "suggestion_dismiss"
   | "voice_ready"
   | "mic_state"
-  | "latency";
+  | "latency"
+  | "viewport";
 export type Cseq1 = number;
+/**
+ * Start over: remove EVERY filter, search wording, colour preference and sort, then apply 'set'. Use when they ask to reset, clear or remove everything, or to start again.
+ */
+export type ClearAll = boolean;
 export type ClearQuery = boolean;
 /**
  * Lifestyle/intent words for semantic ranking, e.g. 'room for a big dog'
@@ -90,6 +95,7 @@ export interface UISearch {
  * One change to the search. The assistant (update_search) and the buyer's filter controls send the same thing.
  */
 export interface SearchDelta {
+  clear_all?: ClearAll;
   clear_query?: ClearQuery;
   query?: Query;
   /**

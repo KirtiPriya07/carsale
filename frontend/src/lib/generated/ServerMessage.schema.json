@@ -585,6 +585,11 @@
       "additionalProperties": false,
       "description": "Server mirror of what the user actually sees (updated only from acks/events).",
       "properties": {
+        "columns": {
+          "default": 0,
+          "title": "Columns",
+          "type": "integer"
+        },
         "focused_id": {
           "anyOf": [
             {
@@ -639,6 +644,13 @@
           },
           "title": "Overlay Ids",
           "type": "array"
+        },
+        "visible_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Visible Ids",
+          "type": "array"
         }
       },
       "required": [
@@ -646,7 +658,9 @@
         "overlay",
         "overlay_ids",
         "gallery_tab",
-        "focused_id"
+        "focused_id",
+        "visible_ids",
+        "columns"
       ],
       "title": "ScreenState",
       "type": "object"

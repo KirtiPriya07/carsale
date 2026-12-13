@@ -15,6 +15,7 @@ from app.domain import finance
 from app.domain.compare import compare
 from app.domain.consent import may_save_car, name_given
 from app.domain.search import Filters, SearchDelta, SearchState, coerce_price
+from app.domain.session import forget_needs
 from app.protocol.ui import (
     Back,
     CloseOverlay,
@@ -73,7 +74,7 @@ class UpdateSearchArgs(SearchDelta):
         what we accept: move them to the top level instead of failing a whole voice turn."""
         if isinstance(data, dict) and isinstance(data.get("set"), dict):
             inner = dict(data["set"])
-            for k in ("query", "sort"):
+            for k in ("query", "sort", "clear_all"):
                 if k in inner and k not in data:
                     data = {**data, k: inner.pop(k)}
             data = {**data, "set": inner}
@@ -97,6 +98,8 @@ class UpdateSearchArgs(SearchDelta):
     "update_search",
     "Search the inventory and update the filter controls and results grid on screen. Send only CHANGES: "
     "new/changed filters in 'set', removed ones in 'unset'. Existing filters are remembered. "
+    "To reset or start over send clear_all=true (plus 'set' for anything they want afterwards); never list them "
+    "in 'unset' one by one for that. "
     "\"newest\"/\"latest\" = sort year_desc (not a year filter); \"cheapest\" = sort price_asc. "
     "Prices are whole GBP in price_min/price_max (\"under 20k\" = price_max 20000; "
     "\"between 15 and 20 thousand\" = price_min 15000 + price_max 20000; \"over 30k\" = price_min 30000; "
@@ -113,6 +116,8 @@ async def update_search(ctx: ToolContext, a: UpdateSearchArgs) -> ToolResult:
                                   close_overlay=True, highlight=3)
     except ValueError as e:
         raise ToolError(str(e)) from e
+    if a.clear_all:  # or the next profile update would bring the old needs back
+        agg.profile = forget_needs(agg.profile)
     res = done.result
     requested = ", ".join(_labels(done.requested))  # what the buyer ASKED for (pre-relaxation)
 
@@ -127,6 +132,8 @@ async def update_search(ctx: ToolContext, a: UpdateSearchArgs) -> ToolResult:
         ],
         "confidence": res.confidence,
     }
+    if a.clear_all:
+        model_view["cleared"] = "All earlier filters and preferences are gone. Only the 'filters' listed here apply."
     if _FINISH.search(agg.search.query or ""):
         model_view["finish"] = ("Paint finish is not in our data. Say you cannot confirm it; never describe any car "
                                 "as matt, metallic or pearl.")

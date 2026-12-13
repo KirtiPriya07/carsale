@@ -47,6 +47,11 @@ class BuyerProfileData(BaseModel):
     usage_notes: str | None = Field(None, max_length=300)
 
 
+def forget_needs(profile: BuyerProfileData) -> BuyerProfileData:
+    """Start over: everything they were looking for goes, who they are stays."""
+    return BuyerProfileData(name=profile.name)
+
+
 @dataclass
 class SessionAggregate:
     session_id: uuid.UUID

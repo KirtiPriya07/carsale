@@ -21,8 +21,10 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.core.config import get_settings
 from app.db.base import SessionLocal
+from app.domain.intent import wants_reset
+from app.domain.layout import describe_rows
 from app.domain.search import SearchState
-from app.domain.session import SessionAggregate, stated_name
+from app.domain.session import SessionAggregate, forget_needs, stated_name
 from app.events.bus import Event, bus
 from app.guard import engine as guard_engine
 from app.guard import policy
@@ -180,6 +182,7 @@ class SessionRuntime:
         self._corrections = 0
         self._handoff_intent = False  # buyer asked for a human/test drive; code opens the form if the model only talks
         self._handoff_called = False
+        self._reset_pending = False  # buyer asked to start over and the search has not been cleared yet
         self.tool_trace: list[dict[str, Any]] = []  # per-turn tool calls (evals read this; cleared each text turn)
         self.last_guard: dict[str, Any] | None = None
         self._known_numbers: set[int] = set()  # numbers from tool results / buyer, for the spoken-number check
@@ -284,7 +287,7 @@ class SessionRuntime:
             "caused_by": {"tool_call_id": tool_call_id, "user_event_cseq": user_cseq},
         })
         if isinstance(payload, SetResults):
-            self._cards = {c.id: c for c in payload.vehicles}
+            self._cards.update({c.id: c for c in payload.vehicles})  # an offered search must not unname the grid
         await self._send_ui(action)
         await self.log("ui_action", {"type": action.payload.type, "mode": mode, "source": source, "seq": action.seq,
                                      "caption": caption}, key=f"ui:{action.id}")
@@ -331,7 +334,8 @@ class SessionRuntime:
         except ValidationError as e:
             log.warning("ui.bad_message", error=str(e)[:200])
             return
-        if not isinstance(msg, UIHeartbeat) and getattr(msg, "type", "") != "latency":  # an open tab is not activity
+        if not isinstance(msg, UIHeartbeat) and getattr(msg, "type", "") not in ("latency", "viewport"):
+            # (an open tab is not activity)
             self.last_activity = time.monotonic()
         if isinstance(msg, UIHello):
             snap = await self.build_snapshot()  # always snapshot on (re)connect (ADR-0017)
@@ -355,6 +359,13 @@ class SessionRuntime:
             return
         self._cseq_seen.add(ev.cseq)
         agg, p, now = self.agg, ev.payload, time.monotonic()
+        if ev.type == "viewport":
+            ids, columns = p.get("ids"), p.get("columns")
+            if isinstance(ids, list) and isinstance(columns, int) and 1 <= columns <= 8:
+                visible = [i for i in ids if i in agg.screen.grid_ids]
+                agg.screen = agg.screen.model_copy(update={"visible_ids": visible, "columns": columns})
+                await self.inject_screen_note()  # not saved here: the browser sends it again on every connect
+            return
         if ev.type == "engaged":
             self._engaged_at = now
             return
@@ -432,6 +443,8 @@ class SessionRuntime:
                 await self.log("manual_filter_rejected", {"change": str(change)[:200]})
                 await self.notify("info", "That filter value isn't valid, so I left the results as they were.")
                 return
+            if msg.delta.clear_all:
+                self.agg.profile = forget_needs(self.agg.profile)
             if self._pending_suggestion and isinstance(self._pending_suggestion.action.payload, SetResults):
                 self._pending_suggestion = None  # an offer made before this change is out of date
             self._last_user_event["grid"] = time.monotonic()
@@ -444,21 +457,29 @@ class SessionRuntime:
     # ------------------------------------------------------------------ model context: [screen] note
     def screen_note(self) -> str:
         a = self.agg
-        grid = "; ".join(f"{i + 1}={cid} {c.year} {c.make} {c.model} £{c.price_gbp:,} {c.colour}"
-                         for i, cid in enumerate(a.screen.grid_ids[:6]) if (c := self._cards.get(cid)))
-        parts = [f"grid({a.last_total or len(a.screen.grid_ids)} cars; first six): {grid or 'empty'}"]
+        names = {cid: f"{c.year} {c.make} {c.model} £{c.price_gbp:,} {c.colour}" for cid, c in self._cards.items()}
+        total = a.last_total or len(a.screen.grid_ids)
+        rows = describe_rows(a.screen.grid_ids, a.screen.visible_ids, a.screen.columns, names) if (
+            a.screen.columns) else ""
+        if rows:
+            parts = [f"on their screen now ({total} cars in results), {rows}"]
+        else:
+            grid = "; ".join(f"{i + 1}={cid} {names[cid]}" for i, cid in enumerate(a.screen.grid_ids[:6])
+                             if cid in names)
+            parts = [f"grid({total} cars; first six, screen layout unknown): {grid or 'empty'}"]
         if a.screen.overlay != "none":
-            parts.append(f"overlay: {a.screen.overlay} {a.screen.overlay_ids}"
+            shown = ", ".join(f"{i} {names.get(i, '')}".strip() for i in a.screen.overlay_ids)
+            parts.append(f"overlay: {a.screen.overlay}, left to right: {shown}"
                          + (f" tab={a.screen.gallery_tab}" if a.screen.gallery_tab else ""))
         if a.screen.focused_id:
             parts.append(f"focused: {a.screen.focused_id}")
         if a.shortlist:
             parts.append(f"shortlist: {a.shortlist}")
         parts.append(self.name_note())
-        parts.append("mic: OFF (text chat: the buyer types and reads your reply)" if self._mic_muted else "mic: live")
+        typing = self._mic_muted or self.mode == "text"
+        parts.append("mic: OFF (text chat: the buyer types and reads your reply)" if typing else "mic: live")
         chips = [c["label"] for c in a.search.active_chips()]
-        if chips:
-            parts.append("filters: " + ", ".join(chips))
+        parts.append("filters: " + (", ".join(chips) or "none"))
         return "[screen] " + " | ".join(parts)
 
     def name_note(self) -> str:
@@ -552,7 +573,7 @@ class SessionRuntime:
                 await self.log("user_utterance", payload, key=f"utt:{self.agg.session_id}:{item_id}",
                                item_id=item_id)
                 self.spawn(self.guard_user_text(text, "voice"), "guard-input")
-                self._note_handoff_intent(text)
+                self._note_intents(text)
             self._words_in.set()
         elif t == "session.updated":
             await self._enforce_locked_config(ev.get("session") or {})
@@ -619,6 +640,9 @@ class SessionRuntime:
                     self.spawn(self.check_output(text), "guard-output")
         if self._handoff_intent and not self._handoff_called and status != "cancelled":
             self.spawn(self.ensure_handoff(), "ensure-handoff")
+        if (self._reset_pending and not tools and not self._followups and status != "cancelled"
+                and self._response_turn.get(rid, self.turn) >= self.turn):
+            self.spawn(self.ensure_reset(), "ensure-reset")
         usage = resp.get("usage")
         if usage:
             self.handoff.note_input_tokens(int(usage.get("input_tokens") or 0))
@@ -695,6 +719,15 @@ class SessionRuntime:
         return rid in self._cancelled and self._response_turn.get(rid, self.turn) < self.turn
 
     async def _execute_tool(self, call_id: str, name: str, args_json: str, started: float) -> dict[str, Any]:
+        if name in ("shortlist_add", "update_search", "update_buyer_profile"):
+            with contextlib.suppress(TimeoutError):  # speech is transcribed alongside the reply, not before it
+                await asyncio.wait_for(self._words_in.wait(), timeout=TRANSCRIPT_WAIT_S)
+        if self._reset_pending and name == "update_search":
+            args_json = _with_clear_all(args_json)
+        elif self._reset_pending and name == "update_buyer_profile":
+            # clear first, so what they say now lands on a clean search instead of being wiped after it
+            self._reset_pending = False
+            await self._execute_tool(f"{call_id}-reset", "update_search", '{"clear_all": true}', started)
         before = self.agg.screen.model_copy(deep=True)
         held = (self.agg.search, list(self.agg.last_result_ids), self.agg.last_total)
         outcome: ToolOutcome
@@ -702,9 +735,6 @@ class SessionRuntime:
         try:
             if (self.turn, f"{name}:gave-up") in self._timeouts:
                 raise TimeoutError
-            if name == "shortlist_add" or (name == "update_buyer_profile" and '"name"' in args_json):
-                with contextlib.suppress(TimeoutError):  # speech is transcribed alongside the reply, not before it
-                    await asyncio.wait_for(self._words_in.wait(), timeout=TRANSCRIPT_WAIT_S)
             buyer_lines, ava_said = self.buyer_words()
             async with SessionLocal() as db:
                 ctx = ToolContext(db=db, agg=self.agg, metered=self.metered, tool_call_id=call_id,
@@ -751,6 +781,8 @@ class SessionRuntime:
             "retrieval": (outcome.result.trace.get("retrieval") if outcome.result else None),
         }, key=f"tool:{call_id}")
         await store.save_aggregate(self.agg)
+        if name == "update_search" and outcome.ok:
+            self._reset_pending = False
         if name == "request_human_handoff" and outcome.ok:
             self._handoff_called = True
         self._known_numbers |= collect_numbers(output)  # facts for the spoken-number check
@@ -802,7 +834,7 @@ class SessionRuntime:
             ins = (f"The buyer is returning after a break. Welcome them back warmly in one sentence and "
                    f"pick up where you left off using the [screen] note. You are {p}; do not re-introduce yourself.")
         else:
-            ins = (f"Greet the buyer now. Say hello, that you are {p}, an AI car specialist at "
+            ins = (f"Greet the buyer now. Say hello, that you are {p}, the car specialist at "
                    f"{self.agg.tenant.get('name')}, then ask their name. Two short sentences.")
         await self.inject_screen_note()
         await self.create_response(ins)
@@ -842,9 +874,20 @@ class SessionRuntime:
         await self.log("profile_update", {"field": "name", "old": old, "new": name})
         await store.save_aggregate(self.agg)
 
-    def _note_handoff_intent(self, text: str) -> None:
+    def _note_intents(self, text: str) -> None:
         self._handoff_intent = policy.wants_handoff(text)
         self._handoff_called = False
+        # only ever set here: speech can split "reset everything" and "just red cars" into two turns
+        self._reset_pending = self._reset_pending or wants_reset(text)
+
+    async def ensure_reset(self) -> None:
+        """The buyer asked to start over and the model answered without clearing anything: code clears it."""
+        if not self._reset_pending:
+            return
+        await self.execute_tool(f"forced-{uuid.uuid4().hex[:8]}", "update_search", '{"clear_all": true}')
+        self._reset_pending = False
+        await self.log("guard_event", {"kind": "forced_reset", "action": "cleared_search"})
+        await self.inject_screen_note()
 
     async def ensure_handoff(self) -> None:
         """The assistant must never claim a form/screen change that did not happen: if the buyer clearly asked for a
@@ -913,7 +956,7 @@ class SessionRuntime:
                 await self.create_response(
                     f"Say exactly this to the buyer and nothing else: {canned}", interrupt=True)
             return True  # the strike/redirect is recorded
-        self._note_handoff_intent(text)
+        self._note_intents(text)
         await self.sb.send({"type": "conversation.item.create", "item": {
             "type": "message", "role": "user", "content": [{"type": "input_text", "text": text}]}})
         await self.create_response(interrupt=True)
@@ -1038,6 +1081,14 @@ class SessionRuntime:
             self._watchdog.cancel()
         if runtimes.get(self.agg.session_id) is self:  # a resumed connection reuses the id
             runtimes.pop(self.agg.session_id, None)
+
+
+def _with_clear_all(args_json: str) -> str:
+    try:
+        args = json.loads(args_json or "{}")
+    except json.JSONDecodeError:
+        return args_json  # let the registry report it to the model
+    return json.dumps({**args, "clear_all": True}) if isinstance(args, dict) else args_json
 
 
 def _asr_confidence(logprobs: Any) -> float | None:

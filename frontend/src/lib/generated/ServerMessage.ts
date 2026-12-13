@@ -136,11 +136,13 @@ export type Captions = {
   [k: string]: string;
 }[];
 export type LastSeq = number;
+export type Columns = number;
 export type FocusedId = string | null;
 export type GalleryTab = ("interior" | "exterior") | null;
 export type GridIds = string[];
 export type Overlay = "none" | "detail" | "compare" | "gallery" | "selection" | "handoff";
 export type OverlayIds = string[];
+export type VisibleIds = string[];
 export type Shortlist = string[];
 export type Total1 = number;
 export type Type14 = "SNAPSHOT";
@@ -395,9 +397,11 @@ export interface Snapshot {
  * via the `definition` "ScreenState".
  */
 export interface ScreenState {
+  columns: Columns;
   focused_id: FocusedId;
   gallery_tab: GalleryTab;
   grid_ids: GridIds;
   overlay: Overlay;
   overlay_ids: OverlayIds;
+  visible_ids: VisibleIds;
 }

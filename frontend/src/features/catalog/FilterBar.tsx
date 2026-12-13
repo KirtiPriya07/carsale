@@ -250,7 +250,7 @@ export function FilterBar() {
           <strong className="font-display text-2xl text-ink tabular-nums">{total}</strong> cars
         </span>
         {filtered && (
-          <Button variant="ghost" size="sm" className="rounded-full" onClick={() => changeSearch({ unset: Object.keys(EMPTY_SEARCH.filters), clear_query: true, sort: "relevance" })}>
+          <Button variant="ghost" size="sm" className="rounded-full" onClick={() => changeSearch({ clear_all: true })}>
             Clear all
           </Button>
         )}

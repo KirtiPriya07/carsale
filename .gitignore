@@ -35,7 +35,7 @@ backend/data/cache/*
 !backend/data/cache/embeddings.json
 
 # Superseded agent prompts: only the current version ships
-backend/app/prompts/agent_v[1-8].md
+backend/app/prompts/agent_v[1-9].md
 
 # Tests, evals and local tooling (not part of the source repository)
 backend/tests/

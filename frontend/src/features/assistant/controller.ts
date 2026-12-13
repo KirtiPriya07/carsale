@@ -63,6 +63,7 @@ function speaker(muted: boolean): HTMLAudioElement {
 class AssistantController {
   private transport: Transport | null = null;
   private socket: UiSocket | null = null;
+  private layout: { ids: string[]; columns: number } | null = null; // the grid as last seen on screen
   private mic: MediaStream | null = null;
   private audioEl: HTMLAudioElement | null = null;
   private token: string | null = null;
@@ -363,6 +364,7 @@ class AssistantController {
     });
     this.socket = socket;
     socket.connect();
+    if (this.layout) socket.event("viewport", this.layout); // measured before there was a server to tell
     const { searchDirty, search } = useUI.getState();
     if (searchDirty) useUI.setState({ searchDirty: false, searchCseq: socket.search(replaceWith(search)) }); // changed meanwhile
   }
@@ -572,6 +574,11 @@ class AssistantController {
     else if (kind === "compare") this.uiEvent("open_compare", { ids });
     else if (kind === "gallery") this.uiEvent("open_gallery", { id: ids[0], tab: tab ?? "interior" });
     else if (kind === "none") this.uiEvent("close_overlay");
+  }
+
+  viewport(ids: string[], columns: number): void {
+    this.layout = { ids, columns };
+    this.uiEvent("viewport", this.layout);
   }
 
   uiEvent(type: string, payload: Record<string, unknown> = {}): void {

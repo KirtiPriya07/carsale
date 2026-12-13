@@ -144,6 +144,9 @@ class SearchDelta(BaseModel):
                               description="Lifestyle/intent words for semantic ranking, e.g. 'room for a big dog'")
     clear_query: bool = False
     sort: Sort | None = None
+    clear_all: bool = Field(False, description=(
+        "Start over: remove EVERY filter, search wording, colour preference and sort, then apply 'set'. "
+        "Use when they ask to reset, clear or remove everything, or to start again."))
 
 
 class SearchState(BaseModel):
@@ -154,7 +157,8 @@ class SearchState(BaseModel):
 
     def apply(self, d: SearchDelta) -> SearchState:
         return self.apply_delta(set_=d.set.model_dump(exclude_unset=True) if d.set else None, unset=d.unset,
-                                query=d.query, clear_query=d.clear_query, sort=d.sort)
+                                query=d.query, clear_query=d.clear_query, sort=d.sort,
+                                clear_all=d.clear_all)
 
     def apply_delta(
         self,
@@ -163,20 +167,22 @@ class SearchState(BaseModel):
         query: str | None = None,
         clear_query: bool = False,
         sort: Sort | None = None,
+        clear_all: bool = False,
     ) -> SearchState:
         """Return a NEW state. Unknown keys raise (pydantic extra=forbid) -> validation error to the model."""
-        data = self.filters.model_dump()
+        base = SearchState() if clear_all else self
+        data = base.filters.model_dump()
         for key in unset or []:
             if key not in Filters.model_fields:
                 raise ValueError(f"unknown filter '{key}'")
             data[key] = Filters.model_fields[key].get_default(call_default_factory=True)
         data.update(set_ or {})
-        new_query = None if clear_query else (query.strip() if query else self.query)
+        new_query = None if clear_query else (query.strip() if query else base.query)
         return SearchState(
             filters=Filters.model_validate(data),
-            prefs=self.prefs,
+            prefs=base.prefs,
             query=new_query or None,
-            sort=sort or self.sort,
+            sort=sort or base.sort,
         )
 
     def active_chips(self) -> list[dict[str, str]]:

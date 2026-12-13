@@ -43,9 +43,10 @@ async def apply_search(db: AsyncSession, agg: SessionAggregate, delta: SearchDel
     # the buyer opened or closed while the search was running.
     if close_overlay and agg.screen is seen and seen.overlay != "handoff":
         agg.push_history()
-        agg.screen = ScreenState(grid_ids=agg.last_result_ids, overlay="none")
+        agg.screen = ScreenState(grid_ids=agg.last_result_ids, overlay="none", columns=seen.columns)
     else:
-        agg.screen = agg.screen.model_copy(update={"grid_ids": agg.last_result_ids, "focused_id": None})
+        agg.screen = agg.screen.model_copy(update={"grid_ids": agg.last_result_ids, "focused_id": None,
+                                                   "visible_ids": []})
     action = SetResults(search=SearchView.of(agg.search), vehicles=cards, total=res.total, relaxed=res.relaxed,
                         highlight_ids=agg.last_result_ids[:highlight])
     return Applied(res, requested, cards, action)

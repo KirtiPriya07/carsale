@@ -88,7 +88,8 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        return [o.strip() for o in self.frontend_origins.split(",") if o.strip()]
+        # browsers send Origin without a trailing slash, but a URL pasted from the address bar has one
+        return [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
 
 
 @lru_cache
