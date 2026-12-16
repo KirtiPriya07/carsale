@@ -13,8 +13,8 @@ from starlette.requests import Request
 
 from app.core.config import Settings, get_settings
 from app.db.base import SessionLocal
-from app.db.models import Session as SessionRow
 from app.db.models import DemandGap, SessionEvent, Tenant
+from app.db.models import Session as SessionRow
 from app.events.bus import Event
 from app.guard.limits import client_ip
 from app.main import app
