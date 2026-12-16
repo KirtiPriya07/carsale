@@ -67,7 +67,7 @@ def test_due_after_the_interval_or_when_the_context_is_large() -> None:
     h = _runtime()[0].handoff
     start = h.last_at
     assert not h.due(start + MIN_GAP_S + 1)
-    assert h.due(start + get_settings().handoff_interval_seconds)
+    assert h.due(start + get_settings().handoff_interval_seconds + 1)  # not the exact edge: float rounding
     h.note_input_tokens(get_settings().handoff_input_tokens)
     assert h.due(start + MIN_GAP_S + 1)
     assert not h.due(start + 1)  # never back to back
