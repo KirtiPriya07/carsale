@@ -1,4 +1,4 @@
-"""In-process typed event bus (ADR-0019). Subscribers are independent and idempotent: a slow Langfuse exporter
+"""In-process typed event bus. Subscribers are independent and idempotent: a slow Langfuse exporter
 never blocks the UI. Production swap: Redis Streams / Kafka behind the same interface."""
 
 from __future__ import annotations

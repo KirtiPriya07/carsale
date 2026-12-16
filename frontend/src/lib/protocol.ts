@@ -1,6 +1,6 @@
 /**
- * Runtime validation of every WebSocket message (CLAUDE.md rule). Validators are built from the SAME JSON Schema
- * that generated the TS types, so server, types and validators cannot drift (ADR-0017).
+ * Runtime validation of every WebSocket message. Validators are built from the SAME JSON Schema
+ * that generated the TS types, so server, types and validators cannot drift.
  */
 import { z } from "zod";
 

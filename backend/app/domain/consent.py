@@ -1,4 +1,4 @@
-"""What the buyer actually said decides what may be saved about them; the model only proposes (CLAUDE.md rule 2).
+"""What the buyer actually said decides what may be saved about them; the model only proposes.
 
 Deliberately strict: a refusal costs one confirming question, a wrong guess renames the buyer or saves a car they
 did not ask for.

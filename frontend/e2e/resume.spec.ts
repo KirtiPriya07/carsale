@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** One conversation, one session (ADR-0031): a refresh resumes it with its transcript; only "end" finishes it. */
+/** One conversation, one session: a refresh resumes it with its transcript; only "end" finishes it. */
 /** Text mode has no button of its own: it is what the buyer gets when voice is unavailable. */
 async function withoutVoice(page: Page) {
   await page.route("**/api/session", (route) =>

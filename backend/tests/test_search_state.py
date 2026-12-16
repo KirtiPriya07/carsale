@@ -7,7 +7,7 @@ from app.domain.search import SearchState
 def test_delta_sets_and_keeps_previous_constraints() -> None:
     s = SearchState().apply_delta(set_={"price_max": 25000, "body_types": ["suv"]})
     s2 = s.apply_delta(set_={"transmission": "automatic"})
-    assert s2.filters.price_max == 25000  # not forgotten (the reason deltas exist, ADR-0014)
+    assert s2.filters.price_max == 25000  # not forgotten (the reason deltas exist)
     assert s2.filters.body_types == ["suv"]
     assert s2.filters.transmission == "automatic"
 

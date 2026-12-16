@@ -20,7 +20,7 @@ services:
       - key: ADMIN_TOKEN
         generateValue: true
       - key: TRUSTED_PROXY_HOPS
-        value: "2"               # the web host's rewrite and Render's load balancer: verify after deploying
+        value: "2"               # the web host's rewrite and Render's load balancer
       - key: FRONTEND_ORIGINS    # https://<web app host>
         sync: false
       - key: OPENAI_API_KEY

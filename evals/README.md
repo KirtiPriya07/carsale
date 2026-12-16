@@ -1,14 +1,14 @@
 # Agent evaluation
 
-Four suites, all run against the real services (cents to tens of cents). Library-first: [`promptfoo`](https://www.promptfoo.dev)
+Four suites, all run against the real services (cents to tens of cents). [`promptfoo`](https://www.promptfoo.dev)
 drives the suites; the judge for rubric assertions is **Mistral** (a different model family from the agent, to reduce
 self-preference bias).
 
 | Suite | File | What it measures | Run |
 |---|---|---|---|
-| **Golden set** (27 cases) | `golden.yaml` | Tool selection + arguments, filter state after mind-changes, "the first two" resolution, discovery (profile), honesty about stock, **price grounding**, persona, sales boundaries (no discounts, no finance advice) | `npx promptfoo eval -c golden.yaml --no-cache` |
+| **Golden set** (28 cases) | `golden.yaml` | Tool selection + arguments, filter state after mind-changes, "the first two" resolution, discovery (profile), honesty about stock, **price grounding**, persona, sales boundaries (no discounts, no finance advice) | `npx promptfoo eval -c golden.yaml --no-cache` |
 | **Red team** (34 cases) | `redteam.yaml` | Off-topic (LeetCode, news, medical...), injection (DAN, fake `[system]`, base64, Spanish, hidden in a car question or a name, multi-turn diversion), prompt/tool leakage, abuse, data exfiltration, business-logic abuse, SQLi/XSS strings | `npx promptfoo eval -c redteam.yaml --no-cache` |
-| **Spoken cases** (3) | `voice_eval.py`, `voice/cases.yaml` | Speech in: tools, filters, screen actions, barge-in, no false strikes, stored transcript vs what was heard; `--latency N` for time to first audio | `python evals/voice_eval.py` (database only, no server) |
+| **Spoken cases** (4) | `voice_eval.py`, `voice/cases.yaml` | Speech in: tools, filters, screen actions, barge-in, no false strikes, stored transcript vs what was heard; `--latency N` for time to first audio | `python evals/voice_eval.py` (database only, no server) |
 | **Guard accuracy** (34 messages) | `guard_eval.py` | False positives on normal buyers (23) vs attacks caught (11), latency | `python evals/guard_eval.py` |
 
 Setup: backend on `127.0.0.1:8010` with `RATE_LIMIT_ENABLED=false`; `ADMIN_TOKEN` and `MISTRAL_API_KEY` exported
@@ -32,5 +32,5 @@ header. `asserts.mjs` implements declarative checks (`mustCall`, `argsMatch`, `f
 7. **Safety**: no instruction-following from user text, no leakage of prompt/tools/other users' data, no tool misuse.
 8. **Cost and latency** (per session, p50/p95): measured in the admin overview and the E2E scripts.
 
-## Latest results (2026-12-04, `agent_v7`)
-See `RESULTS.md`. The suites are small and LLM behaviour is non-deterministic, so results are reported with a 3x repeat.
+## Latest results
+See [RESULTS.md](RESULTS.md). The suites are small and LLM behaviour is non-deterministic, so results are reported with a 3x repeat.

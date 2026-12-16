@@ -1,4 +1,4 @@
-"""Langfuse traces as one more idempotent consumer of the event bus (ADR-0019). Library-first: the official v5 SDK.
+"""Langfuse traces as one more idempotent consumer of the event bus. Official v5 SDK.
 
 One trace per voice/text session (trace id seeded from the session id, session grouping via propagate_attributes).
 Event -> observation type: tool_call -> `tool` (+ child `retriever` for the RAG fetch), guard_event -> `guardrail`,

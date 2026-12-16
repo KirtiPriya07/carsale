@@ -2,7 +2,7 @@
 
 /**
  * The single UI store. Screen state changes ONLY through `applyServer` (UI Protocol v1 reducer) or the explicit
- * manual-action helpers below (which the server mirrors via ui.event). CLAUDE.md rule 4.
+ * manual-action helpers below (which the server mirrors via ui.event).
  */
 import { create } from "zustand";
 

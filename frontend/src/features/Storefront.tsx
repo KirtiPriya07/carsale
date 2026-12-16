@@ -41,7 +41,7 @@ export function Storefront() {
     }
   }, [catalog.data, live]);
 
-  // Refresh recovery: restore the screen instantly, offer Resume (ADR-0020).
+  // Refresh recovery: restore the screen instantly, offer Resume.
   useEffect(() => {
     void assistant.restore();
   }, []);

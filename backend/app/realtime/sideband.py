@@ -1,4 +1,4 @@
-"""Sideband connection attached to an existing Realtime call (ADR-0002).
+"""Sideband connection attached to an existing Realtime call.
 
 Uses the OFFICIAL openai SDK (`client.realtime.connect(call_id=...)`): typed events, automatic reconnection with
 backoff, queueing. Audio never passes through here; only control events (tool calls, transcripts, usage).

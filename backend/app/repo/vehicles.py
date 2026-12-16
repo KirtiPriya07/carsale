@@ -1,4 +1,4 @@
-"""Vehicle reads shared by tools and REST. Tenant-scoped on every query (ADR-0025)."""
+"""Vehicle reads shared by tools and REST. Tenant-scoped on every query."""
 
 from __future__ import annotations
 

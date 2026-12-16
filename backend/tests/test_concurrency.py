@@ -1,4 +1,4 @@
-"""ADR-0034: one response in flight at a time, and the latest buyer intent wins."""
+"""One response in flight at a time, and the latest buyer intent wins."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Session aggregate (ADR-0019): everything needed to rebuild a conversation's screen and context.
+"""Session aggregate: everything needed to rebuild a conversation's screen and context.
 
 Persisted to session_state / buyer_profiles; held in memory only as a cache while a session is live.
 """

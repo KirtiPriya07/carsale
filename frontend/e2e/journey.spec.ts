@@ -40,7 +40,7 @@ test("browse by hand, then talk to Ava: UI follows the assistant", async ({ page
   await input.fill("Show me automatic SUVs under 25 grand");
   await input.press("Enter");
 
-  // 5. The assistant drives the screen: the filter controls themselves change (ADR-0039)
+  // 5. The assistant drives the screen: the filter controls themselves change
   await expect(page.getByTestId("by-assistant").first()).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("combobox", { name: "Gearbox" })).toHaveText("Automatic");
   await expect(page.getByTestId("price-range")).toContainText("£25,000");

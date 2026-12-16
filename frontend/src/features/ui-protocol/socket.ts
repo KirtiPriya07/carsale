@@ -54,7 +54,7 @@ export class UiSocket {
     ws.addEventListener("open", () => {
       this.everOpened = true;
       this.h.onState("open");
-      this.hello(); // the server always answers with a SNAPSHOT (ADR-0017); user events wait for it
+      this.hello(); // the server always answers with a SNAPSHOT; user events wait for it
       this.snapshotTimer = setTimeout(() => this.flush(), SNAPSHOT_WAIT_MS); // never hold them forever
       this.hb = setInterval(() => ws.send(JSON.stringify({ kind: "ui.heartbeat" })), HEARTBEAT_MS);
     });

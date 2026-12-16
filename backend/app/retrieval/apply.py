@@ -1,4 +1,4 @@
-"""The ONE way a session's search changes (ADR-0039): assistant tools, the buyer's filter controls and the session
+"""The ONE way a session's search changes: assistant tools, the buyer's filter controls and the session
 start all go through here, so the server state, the grid and the controls cannot disagree.
 """
 

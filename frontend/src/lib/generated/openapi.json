@@ -599,7 +599,7 @@
       },
       "VehicleCard": {
         "additionalProperties": false,
-        "description": "What a tile renders. Facts come from the DB by id, never from model text (ADR-0022).",
+        "description": "What a tile renders. Facts come from the DB by id, never from model text.",
         "properties": {
           "body_type": {
             "title": "Body Type",

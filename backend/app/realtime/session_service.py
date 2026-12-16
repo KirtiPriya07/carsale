@@ -41,7 +41,7 @@ from app.usage.ledger import flush_unwritten, spend_today_usd
 from app.usage.metered import get_metered
 
 log = structlog.get_logger()
-_admission = asyncio.Lock()  # counting and inserting a session happen as one step (one process, ADR-0036)
+_admission = asyncio.Lock()  # counting and inserting a session happen as one step (one process)
 PURGE_EVERY_S = 3600
 DROP_SETTLE_S = 2.0  # lets a closing tab say goodbye before a lost call is blamed on the provider
 PENDING_TTL_S = 60
@@ -96,7 +96,7 @@ async def tenant_id() -> uuid.UUID:
     return tid
 
 
-# ----------------------------------------------------------------------------- circuit breaker (ADR-0020)
+# ----------------------------------------------------------------------------- circuit breaker
 # aiobreaker: 2 consecutive provider failures open the breaker for 2 minutes; clients fall back to browsing/typing.
 breaker = CircuitBreaker(fail_max=2, timeout_duration=timedelta(seconds=120), name="openai-realtime")
 
@@ -147,7 +147,7 @@ async def _claim_slot(db: AsyncSession, replacing: uuid.UUID | None) -> None:
 
 
 async def _resume_context(agg: SessionAggregate) -> str:
-    """<=600 tokens built by code: profile + current screen + notes + last turns (ADR-0020)."""
+    """<=600 tokens built by code: profile + current screen + notes + last turns."""
     detached = SessionRuntime(agg, get_metered(), "", None)
     await detached.restore()
     with contextlib.suppress(TimeoutError):  # bring the notes up to date; the last turns cover a failure
@@ -178,7 +178,7 @@ async def _hand_over_search(agg: SessionAggregate, view: SearchView) -> None:
 async def prepare_session(mode: str, passcode: str | None, ip: str, resume_from: uuid.UUID | None = None,
                           visitor_id: str | None = None, resume_token: str | None = None,
                           search: SearchView | None = None) -> dict[str, Any]:
-    """Step 1: caps + session row + signed token. No provider call yet. Resuming keeps the SAME session (ADR-0031)."""
+    """Step 1: caps + session row + signed token. No provider call yet. Resuming keeps the SAME session."""
     s = get_settings()
     if resume_from and not (resume_token and verify_token(resume_token, resume_from)
                             and await store.is_resumable(resume_from)):
@@ -220,7 +220,7 @@ async def prepare_session(mode: str, passcode: str | None, ip: str, resume_from:
                               lease_until=store.now() + timedelta(seconds=PENDING_TTL_S), ip_hash=hash_ip(ip)))
             await db.commit()
         await store.save_aggregate(agg)
-    if search is not None:  # the filters the buyer set by hand come with them (ADR-0039)
+    if search is not None:  # the filters the buyer set by hand come with them
         await _hand_over_search(agg, search)
     if mode == "text":  # no call to create: the runtime is live immediately (Agents SDK drives the turns)
         rt = SessionRuntime(agg, get_metered(), model, None, "text")

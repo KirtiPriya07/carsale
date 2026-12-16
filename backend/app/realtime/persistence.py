@@ -1,4 +1,4 @@
-"""Durable session aggregate + event log (ADR-0019, ADR-0024). The database is the truth."""
+"""Durable session aggregate + event log. The database is the truth."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from app.events.bus import Event, bus
 from app.protocol.ui import ScreenState
 from app.realtime import transcript
 
-# A conversation is ONE session row from hello to goodbye (ADR-0031). Only these reasons finish it for good; anything
+# A conversation is ONE session row from hello to goodbye. Only these reasons finish it for good; anything
 # else (refresh, network loss, idle, restart, provider error) leaves it open to resume.
 FINAL_REASONS = ("user", "policy", "tampering", "budget")
 

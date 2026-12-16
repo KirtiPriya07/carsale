@@ -1,4 +1,4 @@
-"""Admin dashboard on `sqladmin` (library-first, ADR-0028): table views for every entity + two custom pages
+"""Admin dashboard on `sqladmin`: table views for every entity + two custom pages
 (Overview with token/cost/latency/security KPIs; Transcript with the structured conversation, tool cards and RAG).
 
 Security: ADMIN_TOKEN checked with hmac.compare_digest; signed HttpOnly SameSite=Strict session cookie; login

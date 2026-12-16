@@ -1,4 +1,4 @@
-"""MeteredClient: the ONLY way the app calls an LLM / embedding / moderation / realtime API (CLAUDE.md rule 6).
+"""MeteredClient: the ONLY way the app calls an LLM / embedding / moderation / realtime API.
 
 Built on the OFFICIAL SDKs (openai, mistralai) - no hand-rolled HTTP (user rule: use existing libraries).
 Every call: timeout, usage -> ledger (idempotent), structured log. Failures return None / raise ProviderError
@@ -114,7 +114,7 @@ class MeteredClient:
             return None
         return r.results[0].model_dump()
 
-    # ------------------------------------------------------------------ Realtime (ADR-0002): calls + usage
+    # ------------------------------------------------------------------ Realtime: calls + usage
     async def create_call(self, sdp: str, session: dict[str, Any]) -> tuple[str, str]:
         """Create a Realtime call from the browser's SDP offer. Returns (call_id, sdp_answer)."""
         raw = await self.openai.realtime.calls.with_raw_response.create(sdp=sdp, session=session)  # type: ignore[arg-type]

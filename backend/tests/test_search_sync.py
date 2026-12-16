@@ -1,4 +1,4 @@
-"""ADR-0039: one search state. Whoever changes it, the screen is told every value, and server state equals what the
+"""One search state. Whoever changes it, the screen is told every value, and server state equals what the
 filter controls show. Real Postgres, no provider calls (no free-text queries)."""
 
 from __future__ import annotations

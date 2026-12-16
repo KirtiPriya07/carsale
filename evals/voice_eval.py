@@ -1,4 +1,4 @@
-"""Spoken evaluation of the voice path (ADR-0038).
+"""Spoken evaluation of the voice path.
 
 Recorded speech is streamed, in real time, into a Realtime session with the SAME session config as production, and
 every provider event goes through the real SessionRuntime: tools, UI actions, event log and transcript are the

@@ -1,4 +1,4 @@
-"""An honest transcript (ADR-0035). Pure functions over the append-only event log.
+"""An honest transcript. Pure functions over the append-only event log.
 
 - Order is the conversation's order (`position`: when the item entered the conversation), not the order in which
   rows were written: the buyer's transcription usually completes after the reply to it has started.

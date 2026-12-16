@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     mistral_api_key: SecretStr = SecretStr("")
     openai_realtime_model: str = "gpt-realtime-2.1-mini"
     openai_realtime_voice: str = "marin"
-    # How the end of the buyer's turn is detected (ADR-0042). server_vad replies after a fixed silence;
+    # How the end of the buyer's turn is detected. server_vad replies after a fixed silence;
     # semantic_vad judges whether the sentence sounds finished and can wait up to 4 s on a question.
     voice_turn_detection: Literal["server_vad", "semantic_vad"] = "server_vad"
     voice_silence_ms: int = Field(700, ge=200, le=3000)  # server_vad only; 500 split paused sentences
@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     db_busy_timeout_ms: int = 10_000  # how long a writer waits for the one before it
 
     # Guardrails / budgets
-    session_token_budget: int = 800_000  # runaway guard; context size is managed by the handoff (ADR-0030)
+    session_token_budget: int = 800_000  # runaway guard; context size is managed by the handoff
     session_max_seconds: int = 3300  # voice rolls over to a new call here (provider cap is 60 min); text ends
     session_idle_seconds: int = 180
     handoff_interval_seconds: int = 900

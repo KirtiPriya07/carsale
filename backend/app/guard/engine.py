@@ -1,6 +1,6 @@
 """Input guard (PLAN: AI guardrails, defence in depth). Layer 4: classify every user message.
 
-Built on OFFICIAL SDKs only (ADR-0028): OpenAI moderation (free) + a Mistral JSON classifier. The lightweight
+Built on OFFICIAL SDKs only: OpenAI moderation (free) + a Mistral JSON classifier. The lightweight
 open-source injection detectors were not adopted: the established ones (llm-guard, NeMo) need PyTorch, and the small
 regex packages are young and unvetted (supply-chain risk for a security control). Layers 1-3 (least-privilege tools,
 locked config, scoped prompt) are the primary defence; this layer adds detection, strikes and admin visibility.

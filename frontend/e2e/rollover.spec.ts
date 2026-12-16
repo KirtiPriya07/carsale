@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Long calls roll over to a follow-on session (ADR-0030). Needs a backend started with a short limit, so it is opt-in:
+ * Long calls roll over to a follow-on session. Needs a backend started with a short limit, so it is opt-in:
  *   SESSION_MAX_SECONDS=30 on the backend, then ROLLOVER_E2E=1 npx playwright test rollover
  */
 test.skip(!process.env.ROLLOVER_E2E, "needs a backend with SESSION_MAX_SECONDS=30");

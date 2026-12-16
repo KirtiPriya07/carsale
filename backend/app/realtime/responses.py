@@ -1,4 +1,4 @@
-"""Single-flight `response.create` (ADR-0034).
+"""Single-flight `response.create`.
 
 The Realtime API allows ONE active response per conversation, and four code paths (tool follow-up, guard redirect,
 price correction, greeting) plus the server's own VAD can all ask for one. This is the only place that sends it.

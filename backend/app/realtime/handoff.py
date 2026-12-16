@@ -1,4 +1,4 @@
-"""Session profile handoff (ADR-0030): long calls keep a compact profile instead of the whole conversation.
+"""Session profile handoff: long calls keep a compact profile instead of the whole conversation.
 
 Every N minutes (or when the context grows past a token threshold) the server builds a profile (facts by code, short
 narrative by a small model), inserts it at the START of the live Realtime conversation and then deletes the older
@@ -82,7 +82,7 @@ class Narrative(BaseModel):
 
 
 def render_notes(n: Narrative, known_ids: set[str], known_numbers: set[int]) -> str:
-    """Validate model-written notes against facts (CLAUDE.md): unknown ids, unverified prices and anything that
+    """Validate model-written notes against facts: unknown ids, unverified prices and anything that
     reads like an instruction are dropped."""
 
     def ok(entry: str) -> bool:
@@ -97,7 +97,7 @@ def render_notes(n: Narrative, known_ids: set[str], known_numbers: set[int]) -> 
 
 
 class Handoff:
-    """Per-session state. Memory only mirrors the live Realtime conversation; the notes are persisted (ADR-0019)."""
+    """Per-session state. Memory only mirrors the live Realtime conversation; the notes are persisted."""
 
     def __init__(self, rt: SessionRuntime) -> None:
         self.rt = rt

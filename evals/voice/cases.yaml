@@ -1,4 +1,4 @@
-# Spoken golden set (ADR-0038). `say` is synthesised once to evals/voice/fixtures/*.wav and replayed as microphone audio.
+# Spoken golden set. `say` is synthesised once to evals/voice/fixtures/*.wav and replayed as microphone audio.
 # expect.tools: tool name + argument values that must appear (anywhere in the arguments); expect.ui: UI action types;
 # expect.filters: what the search must be filtering on after the turn, however the model phrased the call.
 - name: budget_search
@@ -31,3 +31,12 @@
         ui: [SET_RESULTS]
         interrupted: true
         no_handoff: true  # asking how part exchange works is not asking for a call
+
+- name: mind_change_keeps_budget  # changing the fuel must not drop the price limit
+  turns:
+    - say: "Show me petrol SUVs under thirty thousand pounds."
+      expect:
+        filters: { price_max: 30000, fuel: petrol }
+    - say: "Actually, make it diesel."
+      expect:
+        filters: { price_max: 30000, fuel: diesel }

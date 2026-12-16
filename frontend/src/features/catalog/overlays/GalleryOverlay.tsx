@@ -13,7 +13,7 @@ import { fetchVehicle } from "@/lib/api";
 import { useUI } from "@/stores/ui-store";
 import { closeOverlay, openGallery } from "../actions";
 
-/** Photo gallery on `yet-another-react-lightbox` (library-first). Interior/exterior toggle lives in its toolbar. */
+/** Photo gallery on `yet-another-react-lightbox`. Interior/exterior toggle lives in its toolbar. */
 export function GalleryOverlay() {
   const overlay = useUI((s) => s.overlay);
   const open = overlay.kind === "gallery";

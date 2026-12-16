@@ -1,4 +1,4 @@
-"""Canonical SearchState, owned by the server (ADR-0014). The LLM only sends deltas (set/unset).
+"""Canonical SearchState, owned by the server. The LLM only sends deltas (set/unset).
 
 Hard filters are exact (SQL). A colour the buyer asks to see is a hard filter; colours they merely like or avoid are
 SOFT preferences (re-rank only, ASSUMPTIONS A14).

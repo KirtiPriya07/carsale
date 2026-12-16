@@ -1,4 +1,4 @@
-"""ADR-0035: the transcript is in conversation order and shows only what was heard."""
+"""The transcript is in conversation order and shows only what was heard."""
 
 from __future__ import annotations
 

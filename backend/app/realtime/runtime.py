@@ -1,4 +1,4 @@
-"""SessionRuntime: one per live session. Memory is a CACHE; the database is the truth (ADR-0019).
+"""SessionRuntime: one per live session. Memory is a CACHE; the database is the truth.
 
 Owns: sideband events -> tool execution -> UI actions (UI Protocol v1), user UI events -> screen mirror + model
 context note, conflict rule (user vs agent -> suggest), budget/idle/time watchdog, transcripts and usage.
@@ -181,7 +181,7 @@ class SessionRuntime:
         self.turn_lock = asyncio.Lock()  # text mode: one typed turn at a time
         self.unbilled: tuple[int, float] = (0, 0.0)  # text-mode usage not yet added to the session
         self._turns: set[asyncio.Task[Any]] = set()  # not in _tasks: a turn may itself end the session
-        # Locked Realtime config (ADR-0002). The browser shares the data channel, so it CAN send session.update;
+        # Locked Realtime config. The browser shares the data channel, so it CAN send session.update;
         # we re-assert this whenever the live session drifts from it.
         self.locked: dict[str, Any] | None = None
         self._drift_count = 0
@@ -242,7 +242,7 @@ class SessionRuntime:
                        {"mode": self.mode, "model": self.model, "call_id": bool(self.call_id)})
 
     async def restore(self) -> None:
-        """Rebuild this conversation's memory from the database (ADR-0019). A no-op for a brand new one."""
+        """Rebuild this conversation's memory from the database. A no-op for a brand new one."""
         if not await store.max_event_seq(self.agg.session_id):
             return
         self._captions = await store.recent_utterances(self.agg.session_id, HISTORY_CAPTIONS)
@@ -355,7 +355,7 @@ class SessionRuntime:
             # (an open tab is not activity)
             self.last_activity = time.monotonic()
         if isinstance(msg, UIHello):
-            snap = await self.build_snapshot()  # always snapshot on (re)connect (ADR-0017)
+            snap = await self.build_snapshot()  # always snapshot on (re)connect
             await ws.send_text(snap.model_dump_json())
             if self._undelivered:
                 await self.notify(*self._undelivered)
@@ -529,7 +529,7 @@ class SessionRuntime:
         return [self._captions[i]["text"] for i in said], asked
 
     async def inject_screen_note(self) -> None:
-        """Exactly ONE live [screen] note in the model's context: delete the old, add the new (ADR-0021)."""
+        """Exactly ONE live [screen] note in the model's context: delete the old, add the new."""
         if self.sb is None or not self.sb.connected:
             return
         async with self._note_lock:  # two at once would leave an old note, with old numbers, in the model's context
@@ -694,7 +694,7 @@ class SessionRuntime:
             await self.spend(billable, u.cost)
 
     async def on_truncated(self, item_id: str, heard_ms: int) -> None:
-        """The buyer talked over a reply: record how much of it was actually played (ADR-0035). This can happen
+        """The buyer talked over a reply: record how much of it was actually played. This can happen
         after the reply was reported done, because audio is generated faster than it is spoken."""
         if not item_id:
             return
@@ -1081,7 +1081,7 @@ class SessionRuntime:
 
     async def rotate(self) -> None:
         """One Realtime call lasts at most 60 minutes: bring the notes up to date, then ask the browser to open a
-        follow-on session seeded from durable state (ADR-0020, ADR-0030)."""
+        follow-on session seeded from durable state."""
         if self.rotating or self.ending:
             return
         self.rotating, self._rotate_at = True, time.monotonic()

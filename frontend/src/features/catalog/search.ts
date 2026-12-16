@@ -1,5 +1,5 @@
 /**
- * The search as the controls show it (ADR-0039). The types are generated from the backend's models; this file only
+ * The search as the controls show it. The types are generated from the backend's models; this file only
  * mirrors `SearchState.apply` so a control responds before the server has answered.
  */
 import type { SearchDelta } from "@/lib/generated/ClientMessage";

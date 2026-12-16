@@ -46,16 +46,8 @@ backend/app/prompts/agent_v[1-9].md
 !/scripts/e2e/
 /.github/
 
-# Notes and internal documents
-/docs/
-/CLAUDE.md
-/PROGRESS.md
-/Brief_*.md
-/i-am-given-this-*.md
-
-# OS / editor / assistants
+# OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-.claude/

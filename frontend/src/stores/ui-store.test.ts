@@ -103,7 +103,7 @@ describe("what the buyer is doing wins", () => {
 const found = (filters: Partial<SearchView["filters"]>) => ({ type: "SET_RESULTS", search: { ...EMPTY_SEARCH, filters: { ...EMPTY_SEARCH.filters, ...filters } }, vehicles: [], total: 0, relaxed: [], highlight_ids: [] });
 const echo = (cseq: number) => ({ source: "user", caused_by: { user_event_cseq: cseq } });
 
-describe("one search state (ADR-0039)", () => {
+describe("one search state", () => {
   beforeEach(() => useUI.setState({ search: EMPTY_SEARCH, aiChanged: [] }));
 
   it("moves the controls the assistant changed, and marks them", () => {

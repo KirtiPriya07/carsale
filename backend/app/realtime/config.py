@@ -1,7 +1,7 @@
 """Builds the Realtime session config (instructions, tools, audio, VAD, limits).
 
-Everything here is set SERVER-SIDE (ADR-0002); the client never sends config. The instructions and tool list are
-byte-stable per tenant + prompt version (CLAUDE.md rule 9) so they hit the cached-input price.
+Everything here is set SERVER-SIDE; the client never sends config. The instructions and tool list are
+byte-stable per tenant + prompt version so they hit the cached-input price.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from app.tools.base import registry
 PROMPT_VERSION = "agent_v10"
 PROMPT_DIR = BACKEND_ROOT / "app" / "prompts"
 MAX_OUTPUT_TOKENS = 1000  # per response: keeps replies short (cost + conversational feel)
-# Safety net behind the session profile handoff (ADR-0030): the provider drops old turns, it never summarises them.
+# Safety net behind the session profile handoff: the provider drops old turns, it never summarises them.
 TRUNCATION: dict[str, Any] = {"type": "retention_ratio", "retention_ratio": 0.8,
                               "token_limits": {"post_instructions": 24_000}}
 
@@ -39,7 +39,7 @@ def tenant_instructions(tenant: dict[str, Any], resume_context: str = "") -> str
         tenant["slug"], tenant["name"], tenant.get("persona", {}).get("name", "Ava"),
         tuple(sorted((k, str(v)) for k, v in pol.items() if isinstance(v, str))),
     )
-    # Resume context goes AFTER the stable prefix so the cached prefix is unchanged (ADR-0020).
+    # Resume context goes AFTER the stable prefix so the cached prefix is unchanged.
     return base + (f"\n\n# Returning buyer (resume)\n{resume_context}" if resume_context else "")
 
 
@@ -64,7 +64,7 @@ def session_config(tenant: dict[str, Any], resume_context: str = "") -> dict[str
         "tools": registry.realtime_definitions(),
         "tool_choice": "auto",
         "truncation": TRUNCATION,
-        "include": ["item.input_audio_transcription.logprobs"],  # how sure the transcript is (ADR-0035)
+        "include": ["item.input_audio_transcription.logprobs"],  # how sure the transcript is
         "audio": {
             "input": {
                 "noise_reduction": {"type": "far_field"},  # laptop mic at ~1m (ASSUMPTIONS A5)

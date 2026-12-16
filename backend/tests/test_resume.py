@@ -1,4 +1,4 @@
-"""One conversation is one session from hello to goodbye (ADR-0031). Real Postgres, no provider calls (text mode)."""
+"""One conversation is one session from hello to goodbye. Real database, no provider calls (text mode)."""
 
 from __future__ import annotations
 

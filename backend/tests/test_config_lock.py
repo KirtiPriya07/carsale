@@ -1,5 +1,5 @@
 """The browser shares the Realtime data channel and can send session.update. The server must re-assert its locked
-config (instructions, tools, limits, voice, VAD) whenever the live session drifts (ADR-0002 hardening)."""
+config (instructions, tools, limits, voice, VAD) whenever the live session drifts."""
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ async def test_persistent_tampering_ends_the_session() -> None:
 
 
 def test_end_of_turn_defaults_to_a_fixed_silence() -> None:
-    """Semantic VAD waited up to 4 s after short questions (ADR-0042)."""
+    """Semantic VAD waited up to 4 s after short questions."""
     detect = _runtime()[2]["audio"]["input"]["turn_detection"]
     assert detect["type"] == "server_vad"
     assert detect["silence_duration_ms"] == get_settings().voice_silence_ms

@@ -1,6 +1,6 @@
 /**
  * Typed REST client = openapi-fetch + types generated from FastAPI's OpenAPI (scripts/gen_protocol.py).
- * Library-first (ADR-0028): no hand-written request plumbing or response types.
+ * no hand-written request plumbing or response types.
  * `/api/*` is proxied to FastAPI by next.config.ts (same-origin); WebSockets go direct (WS_URL).
  */
 import createClient from "openapi-fetch";

@@ -7,7 +7,7 @@ import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
 import { useUI } from "@/stores/ui-store";
 import { assistant } from "./controller";
 
-/** Live proof that the mic is capturing: bars drawn from the buyer's own audio (wavesurfer.js, ADR-0040).
+/** Live proof that the mic is capturing: bars drawn from the buyer's own audio (wavesurfer.js).
  * It only reads the stream of the running call: nothing is recorded, and the tracks are never stopped here. */
 export function MicWave() {
   const hearing = useUI((s) => s.hearing);

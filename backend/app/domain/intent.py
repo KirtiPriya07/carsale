@@ -1,4 +1,4 @@
-"""What the buyer plainly asked for, read by code so it happens even if the model only says it did (CLAUDE.md rule 2).
+"""What the buyer plainly asked for, read by code so it happens even if the model only says it did.
 
 Narrow on purpose: "forget the price limit" or "reset the budget" is one filter and stays the model's job.
 """

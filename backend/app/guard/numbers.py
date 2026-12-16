@@ -1,4 +1,4 @@
-"""Output guard: spoken-number verification (ADR-0022 point 5).
+"""Output guard: spoken-number verification.
 
 The assistant's transcript contains numbers as WORDS ("twenty-four thousand four hundred and ninety-five pounds").
 `text2num` converts them to digits; any price the assistant states must match tool data (or a number the buyer said).

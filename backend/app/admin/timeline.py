@@ -1,4 +1,4 @@
-"""Turn the append-only event log into the admin transcript (ADR-0024). Pure functions: no DB, easy to test.
+"""Turn the append-only event log into the admin transcript. Pure functions: no DB, easy to test.
 
 Each item has a `lane` (user | assistant | tool | ui | guard | system) so the template can render chat bubbles,
 expandable tool cards (args, RAG candidates with scores, latency), UI actions and guard events inline.

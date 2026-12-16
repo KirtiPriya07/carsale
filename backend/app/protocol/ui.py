@@ -1,4 +1,4 @@
-"""UI Protocol v1 (docs/UI_PROTOCOL.md, ADR-0017). SOURCE OF TRUTH for the AI <-> UI contract.
+"""UI Protocol v1. SOURCE OF TRUTH for the AI <-> UI contract.
 
 Pydantic -> JSON Schema (scripts/gen_protocol.py) -> TypeScript + zod in frontend/src/lib/generated/.
 Never hand-write these types on the frontend.
@@ -41,7 +41,7 @@ class SearchView(_M):
 
 
 class VehicleCard(_M):
-    """What a tile renders. Facts come from the DB by id, never from model text (ADR-0022)."""
+    """What a tile renders. Facts come from the DB by id, never from model text."""
 
     id: str = Field(pattern=r"^V\d{3}$")
     make: str

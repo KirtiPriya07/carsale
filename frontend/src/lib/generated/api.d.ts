@@ -399,7 +399,7 @@ export interface components {
         };
         /**
          * VehicleCard
-         * @description What a tile renders. Facts come from the DB by id, never from model text (ADR-0022).
+         * @description What a tile renders. Facts come from the DB by id, never from model text.
          */
         VehicleCard: {
             /** Body Type */

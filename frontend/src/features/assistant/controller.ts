@@ -2,13 +2,13 @@
 
 /**
  * AssistantController: the browser side of a voice session, built on the OFFICIAL @openai/agents-realtime WebRTC
- * transport (mic capture, peer connection, data channel, audio playback, interruption). Library-first (ADR-0028).
+ * transport (mic capture, peer connection, data channel, audio playback, interruption).
  *
  * Why it can talk to OUR server: the transport POSTs the raw SDP to a configurable `baseUrl` and reads the call id
  * from `Location`. We point it at /api/realtime/calls, so the OpenAI key and the locked session config stay on the
- * server (ADR-0002) while the audio goes browser <-> OpenAI directly.
+ * server while the audio goes browser <-> OpenAI directly.
  *
- * Resilience (ADR-0020, ADR-0031): localStorage keeps {id, token} until the buyer ends the conversation. After a
+ * Resilience: localStorage keeps {id, token} until the buyer ends the conversation. After a
  * refresh, closed tab or network loss the screen and transcript are restored from GET /state (no AI), and resuming
  * opens a new call on the SAME session, seeded from durable server state.
  */
@@ -559,7 +559,7 @@ class AssistantController {
     }
   }
 
-  /** From a text-only chat to voice: a call on the same conversation (ADR-0031), then turn the mic on. */
+  /** From a text-only chat to voice: a call on the same conversation, then turn the mic on. */
   private async upgradeToVoice(): Promise<void> {
     const s = read();
     if (s) write({ id: s.id, token: s.token });

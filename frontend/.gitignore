@@ -16,9 +16,6 @@
 /test-results/
 /playwright-report/
 
-# local notes
-/AGENTS.md
-
 # next.js
 /.next/
 /out/

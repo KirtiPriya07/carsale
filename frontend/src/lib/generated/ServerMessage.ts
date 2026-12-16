@@ -224,7 +224,7 @@ export interface Filters {
   year_min: YearMin;
 }
 /**
- * What a tile renders. Facts come from the DB by id, never from model text (ADR-0022).
+ * What a tile renders. Facts come from the DB by id, never from model text.
  *
  * This interface was referenced by `ServerMessage`'s JSON-Schema
  * via the `definition` "VehicleCard".

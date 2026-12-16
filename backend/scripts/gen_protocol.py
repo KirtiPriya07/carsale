@@ -1,4 +1,4 @@
-"""Generate the frontend's protocol types from the Pydantic models (ADR-0017, CLAUDE.md: never hand-write them).
+"""Generate the frontend's protocol types from the Pydantic models (never hand-written).
 
     backend/.venv/Scripts/python backend/scripts/gen_protocol.py          # writes frontend/src/lib/generated/*
     backend/.venv/Scripts/python backend/scripts/gen_protocol.py --check  # CI: fail if generated files are stale
@@ -53,7 +53,7 @@ def build() -> dict[str, str]:
 
 
 def build_openapi() -> dict[str, str]:
-    """REST client types: FastAPI's OpenAPI -> openapi-typescript (consumed with openapi-fetch). Library-first."""
+    """REST client types: FastAPI's OpenAPI -> openapi-typescript (consumed with openapi-fetch)."""
     from app.main import app  # lazy: needs settings importable, not a running DB
 
     spec = OUT / "openapi.json"

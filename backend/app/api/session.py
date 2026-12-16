@@ -108,7 +108,7 @@ async def post_session(request: Request, body: CreateSessionBody) -> dict[str, A
 async def post_realtime_call(request: Request, authorization: Annotated[str | None, Header()] = None) -> Response:
     """Step 2: same wire contract as OpenAI's POST /v1/realtime/calls (raw SDP in, raw SDP out, call id in the
     Location header) so the official @openai/agents-realtime WebRTC transport can use us as its `baseUrl`.
-    The OpenAI key and the session config stay on the server (ADR-0002)."""
+    The OpenAI key and the session config stay on the server."""
     token = (authorization or "").removeprefix("Bearer ").strip()
     sdp = (await request.body()).decode("utf-8", "replace")
     if not token or not sdp.startswith("v=0") or len(sdp) > 20_000:
@@ -184,7 +184,7 @@ async def ui_ws(ws: WebSocket, session_id: uuid.UUID) -> None:
     structlog.contextvars.bind_contextvars(session_id=str(session_id))
     origin = ws.headers.get("origin")
     allowed = get_settings().cors_origins
-    # Origin allowlist + signed token: blocks cross-site WebSocket hijacking (CLAUDE.md security rules).
+    # Origin allowlist + signed token: blocks cross-site WebSocket hijacking.
     if (origin is not None and origin not in allowed) or not verify_token(token, session_id):
         await ws.close(code=4401)
         return
@@ -227,6 +227,6 @@ async def post_lead(request: Request, session_id: uuid.UUID, body: LeadBody,
         db.add(Lead(session_id=session_id, vehicle_id=vehicle_uuid, kind=body.kind, name=body.name,
                     phone=body.phone, preferred_time=body.preferred_time, summary=summary, consent=True))
         await db.commit()
-    if rt:  # never log the phone number (CLAUDE.md: no PII in logs/events)
+    if rt:  # never log the phone number (no PII in logs or events)
         await rt.log("lead_created", {"kind": body.kind, "vehicle_id": body.vehicle_id})
     return Ok()

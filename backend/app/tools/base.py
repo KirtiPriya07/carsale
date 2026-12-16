@@ -1,4 +1,4 @@
-"""ToolRegistry (CLAUDE.md rule 5): Pydantic args -> JSON schema; server-side validation; typed results.
+"""ToolRegistry: Pydantic args -> JSON schema; server-side validation; typed results.
 
 A tool returns ToolResult(model_view, ui_actions, events):
 - model_view: compact dict sent back to the LLM (<= ~600 tokens, rule 8)
@@ -92,7 +92,7 @@ class ToolRegistry:
         return list(self._tools)
 
     def realtime_definitions(self) -> list[dict[str, Any]]:
-        """Byte-stable (sorted) definitions -> prompt-cache friendly (CLAUDE.md rule 9)."""
+        """Byte-stable (sorted) definitions -> prompt-cache friendly."""
         return [
             {"type": "function", "name": s.name, "description": s.description,
              "parameters": _clean_schema(s.args_model.model_json_schema())}

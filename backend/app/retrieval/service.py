@@ -1,4 +1,4 @@
-"""Hybrid retrieval (ADR-0004): exact SQL filters -> semantic re-rank -> soft prefs -> diversity -> relax.
+"""Hybrid retrieval: exact SQL filters -> semantic re-rank -> soft prefs -> diversity -> relax.
 
 Returns everything the tool, the UI and the admin trace need. No LLM writes SQL; filters map to ORM clauses.
 """

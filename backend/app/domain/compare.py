@@ -1,4 +1,4 @@
-"""Code-computed comparison (ADR-0022): rows, values and the 'best' per row. The model only narrates."""
+"""Code-computed comparison: rows, values and the 'best' per row. The model only narrates."""
 
 from __future__ import annotations
 

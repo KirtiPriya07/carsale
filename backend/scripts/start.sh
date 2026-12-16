@@ -1,5 +1,5 @@
 #!/bin/sh
-# Release step + server. ONE worker on purpose: live sessions are held by the process that owns them (ADR-0036).
+# Release step + server. ONE worker on purpose: live sessions are held by the process that owns them.
 set -eu
 cd "$(dirname "$0")/.."
 alembic upgrade head

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /**
- * Frontend-only Next.js (ADR-0027): no API routes, no server actions, no secrets.
+ * Frontend-only Next.js: no API routes, no server actions, no secrets.
  * `/api/*` is proxied to FastAPI so REST and cookies are same-origin. WebSockets cannot be proxied by Vercel
  * rewrites, so the browser connects to NEXT_PUBLIC_WS_URL directly (token + Origin checked server-side).
  */

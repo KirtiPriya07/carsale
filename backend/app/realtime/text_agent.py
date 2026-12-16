@@ -1,4 +1,4 @@
-"""Text mode on the OpenAI Agents SDK (library-first, ADR-0028): fallback when voice is unavailable, and the target of
+"""Text mode on the OpenAI Agents SDK: fallback when voice is unavailable, and the target of
 the red-team evals. Same prompt, same ToolRegistry, same guards and UI actions as voice; the SDK owns the tool loop.
 """
 

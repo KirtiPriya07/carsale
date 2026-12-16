@@ -1,6 +1,6 @@
 """Pure ranking logic (no I/O) so it is unit-testable: scoring, diversity, confidence, match reasons.
 
-Findings from the P1 search test drive these choices (INTERVIEW_PREP §9):
+These choices come from testing search quality:
 - "seven seats" returned four Tourans  -> diversify: at most MAX_PER_MODEL per model in the top results.
 - cosine similarities cluster in a tight band (~0.65-0.70) -> confidence is RELATIVE (margin over median).
 """
@@ -82,7 +82,7 @@ def confidence(cands: list[Candidate], state: SearchState) -> str:
 
 
 def match_reasons(c: Candidate, state: SearchState) -> list[str]:
-    """Code-computed 'why it fits' (ADR-0022). The model narrates these, it doesn't invent them."""
+    """Code-computed 'why it fits'. The model narrates these, it doesn't invent them."""
     r, f = c.row, state.filters
     out: list[str] = []
     if f.price_max:

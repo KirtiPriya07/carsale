@@ -1,4 +1,4 @@
-"""ORM models. Schema rationale: docs/DESIGN.md §4. Every tenant-scoped table carries tenant_id (ADR-0025)."""
+"""ORM models. Every tenant-scoped table carries tenant_id."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class Vehicle(Base, TimestampMixin):
     )
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_uuid)
     tenant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tenants.id"), index=True)
-    short_id: Mapped[str] = mapped_column(String(8))  # V001..V200 (ADR-0018)
+    short_id: Mapped[str] = mapped_column(String(8))  # V001..V200
     model_key: Mapped[str] = mapped_column(String(80), index=True)  # e.g. "ford-focus" -> shared images
     make: Mapped[str] = mapped_column(String(40))
     model: Mapped[str] = mapped_column(String(60))
@@ -127,7 +127,7 @@ class Session(Base, TimestampMixin):
 
 
 class SessionState(Base):
-    """Durable session aggregate (ADR-0019). Rebuilt into memory on resume/reconnect."""
+    """Durable session aggregate. Rebuilt into memory on resume/reconnect."""
 
     __tablename__ = "session_state"
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sessions.id"), primary_key=True)
@@ -164,7 +164,7 @@ Session.buyer_name = column_property(
 
 
 class SessionEvent(Base, TimestampMixin):
-    """Append-only event log. The transcript is a view over this table (ADR-0024)."""
+    """Append-only event log. The transcript is a view over this table."""
 
     __tablename__ = "session_events"
     __table_args__ = (Index("ix_session_events_session_seq", "session_id", "seq", unique=True),

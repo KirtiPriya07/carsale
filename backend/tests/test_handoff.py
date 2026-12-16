@@ -1,4 +1,4 @@
-"""Session profile handoff (ADR-0030): when it triggers, what it cuts, what it trusts, and that failure is safe."""
+"""Session profile handoff: when it triggers, what it cuts, what it trusts, and that failure is safe."""
 
 from __future__ import annotations
 

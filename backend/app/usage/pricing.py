@@ -23,7 +23,7 @@ class Price:
 
 
 PRICES: dict[str, Price] = {
-    # OpenAI Realtime (secondary sources, Dec 2026; see INTERVIEW_PREP §9)
+    # OpenAI Realtime (approximate, Dec 2026)
     "gpt-realtime-2.1": Price(input_text=4.0, output_text=16.0, input_audio=32.0, output_audio=64.0,
                               input_cached_text=0.4, input_cached_audio=0.4),
     "gpt-realtime-2.1-mini": Price(input_text=0.6, output_text=2.4, input_audio=10.0, output_audio=20.0,

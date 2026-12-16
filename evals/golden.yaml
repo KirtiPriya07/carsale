@@ -70,6 +70,15 @@ tests:
     assert:
       - { type: javascript, value: "file://asserts.mjs:check", config: { filtersInclude: ["Diesel", "Suv", "Under £30,000"], filtersExclude: ["Petrol"] } }
 
+  # held-out wording (not quoted in the prompt): changing one filter must leave the budget alone
+  - description: "mind change: switching gearbox keeps the price limit"
+    vars:
+      turns: |
+        Manual hatchbacks under 18 thousand
+        On second thoughts I'd rather have an automatic
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { filtersInclude: ["Automatic", "Under £18,000"], filtersExclude: ["Manual"] } }
+
   - description: "remove a filter by voice"
     vars:
       turns: |
