@@ -1,0 +1,33 @@
+# Spoken golden set (ADR-0038). `say` is synthesised once to evals/voice/fixtures/*.wav and replayed as microphone audio.
+# expect.tools: tool name + argument values that must appear (anywhere in the arguments); expect.ui: UI action types;
+# expect.filters: what the search must be filtering on after the turn, however the model phrased the call.
+- name: budget_search
+  turns:
+    - say: "Show me automatic SUVs under twenty five thousand pounds."
+      expect:
+        tools: [{ name: update_search, args: {} }]
+        filters: { price_max: 25000, body_types: suv, transmission: automatic }
+        ui: [SET_RESULTS]
+
+- name: profile_then_detail
+  turns:
+    - say: "My name is Sam, and my budget is fifteen thousand pounds."
+      expect:
+        tools: [{ name: update_buyer_profile, args: { name: Sam, budget_total_max: 15000 } }]
+    - say: "Show me the details of the first car on the screen."
+      expect:
+        tools: [{ name: get_vehicle_details, args: {} }]
+        ui: [OPEN_DETAIL]
+
+- name: barge_in
+  turns:
+    - say: "Can you explain your warranty, your home delivery, and how part exchange works?"
+      interrupt:
+        after_ms: 2500
+        say: "Actually stop. Show me electric cars instead."
+      expect:
+        tools: [{ name: update_search, args: {} }]
+        filters: { fuel: electric }
+        ui: [SET_RESULTS]
+        interrupted: true
+        no_handoff: true  # asking how part exchange works is not asking for a call

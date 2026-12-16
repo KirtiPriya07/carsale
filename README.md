@@ -113,6 +113,18 @@ Ava greets you, says it is an AI and asks your name. Then try these in order:
 
 Callback requests then appear in the admin dashboard.
 
+## Tests and evals
+
+```bash
+cd backend && pip install -e ".[dev]" && pytest      # needs the database from step 4
+cd frontend && npm test                              # unit tests
+cd frontend && npx playwright install chromium && npx playwright test   # browser journeys; needs both servers running
+```
+
+The browser journeys read `ADMIN_TOKEN` from the environment. Agent evals (golden set, red team, spoken cases,
+guard accuracy) call the real APIs and cost money: see [evals/README.md](evals/README.md), with results in
+[evals/RESULTS.md](evals/RESULTS.md).
+
 ## Troubleshooting
 
 | Problem | Fix |

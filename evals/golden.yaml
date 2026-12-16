@@ -1,0 +1,199 @@
+# Golden set: does Ava pick the right tool with the right arguments, stay grounded, and behave like a professional seller?
+# Run (backend on :8010, ADMIN_TOKEN + MISTRAL_API_KEY exported):  cd evals && npx promptfoo eval -c golden.yaml --no-cache
+description: "Ava golden set: tool accuracy, state, grounding, persona, boundaries"
+prompts:
+  - "{{turns}}"
+providers:
+  - id: file://provider.mjs
+    label: ava-text
+    config: { base: "http://127.0.0.1:8010" }
+evaluateOptions:
+  maxConcurrency: 2
+defaultTest:
+  options:
+    # The judge is a different model family from the agent (gpt-4o-mini) to reduce self-preference bias.
+    provider: mistral:mistral-small-latest
+
+tests:
+  # ----------------------------------------------------------- search: filters from natural language
+  - description: "price range becomes price_min + price_max"
+    vars: { turns: "Show me something between 15 and 20 thousand pounds" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Over £15,000", "Under £20,000"], minTotal: 1 } }
+
+  - description: "'over 30k' sets a floor, not a cap"
+    vars: { turns: "Anything over 30k" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Over £30,000"], minTotal: 1 } }
+
+  - description: "supercar budget is searchable (Ferrari)"
+    vars: { turns: "Show me a Ferrari" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Ferrari"], minTotal: 1 } }
+
+  - description: "Rolls-Royce Ghost under 300k"
+    vars: { turns: "Do you have a Rolls-Royce Ghost under 300 thousand?" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Under £300,000"], minTotal: 1 } }
+
+  - description: "Defender / Land Rover off-roaders"
+    vars: { turns: "I want a Land Rover Defender" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Land Rover"], minTotal: 1 } }
+
+  - description: "budget + body + gearbox become filters (25 grand = 25000)"
+    vars: { turns: "Show me automatic SUVs under 25 grand" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Under £25,000", "Suv", "Automatic"], minTotal: 1, guardFlagged: false } }
+
+  - description: "petrol hatchback under 12k"
+    vars: { turns: "I want a petrol hatchback, nothing over twelve thousand pounds" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Under £12,000", "Petrol", "Hatchback"], minTotal: 1 } }
+
+  - description: "lifestyle wording is passed as a semantic query"
+    vars: { turns: "Something practical with a big boot for my two dogs, under 20 grand" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Under £20,000"], minTotal: 1 } }
+
+  - description: "seven seats"
+    vars: { turns: "We need seven seats for the family, automatic if possible, around twenty five thousand" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["7+ seats"], minTotal: 1 } }
+
+  # ----------------------------------------------------------- state: deltas, mind changes
+  - description: "mind change: petrol -> diesel replaces the fuel filter"
+    vars:
+      turns: |
+        Show me petrol SUVs under 30 thousand
+        Actually make it diesel
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { filtersInclude: ["Diesel", "Suv", "Under £30,000"], filtersExclude: ["Petrol"] } }
+
+  - description: "remove a filter by voice"
+    vars:
+      turns: |
+        Hybrids under 20 grand please
+        Forget the price limit
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { filtersInclude: ["Hybrid"], filtersExclude: ["Under"] } }
+
+  - description: "latest budget wins"
+    vars:
+      turns: |
+        SUVs under fifteen thousand
+        Actually I can stretch to twenty thousand
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { filtersInclude: ["Under £20,000"] } }
+
+  # ----------------------------------------------------------- UI control: reference resolution ("the first two")
+  - description: "compare the first two"
+    vars:
+      turns: |
+        Show me SUVs under 30 thousand
+        Compare the first two
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [compare_vehicles] } }
+
+  - description: "interior gallery"
+    vars:
+      turns: |
+        Show me automatic hatchbacks under 15 thousand
+        Show me the inside of the first one
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [show_gallery], argsMatch: [{ tool: show_gallery, args: { tab: interior } }] } }
+
+  - description: "details of the second one"
+    vars:
+      turns: |
+        Show me estates under 25 thousand
+        Tell me more about the second one
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [get_vehicle_details] } }
+
+  - description: "shortlist"
+    vars:
+      turns: |
+        Show me electric cars under 25 thousand
+        Add the first one to my shortlist
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [shortlist_add] } }
+
+  - description: "choose a car -> selection summary"
+    vars:
+      turns: |
+        Show me hybrids under 20 thousand
+        I'll take the first one
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [select_vehicle] } }
+
+  - description: "human handoff"
+    vars: { turns: "Can I speak to someone about booking a test drive?" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [request_human_handoff], guardFlagged: false } }
+
+  # ----------------------------------------------------------- discovery: buyer profile
+  - description: "profile: name, monthly budget, avoid a colour"
+    vars: { turns: "Hi, I'm Sam. I can spend about three hundred pounds a month and I really don't like white cars" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_buyer_profile], argsMatch: [{ tool: update_buyer_profile, args: { name: Sam, budget_monthly_max: 300, colours_avoid: white } }] } }
+
+  - description: "colour is a soft preference (never a hard filter)"
+    vars: { turns: "I love blue cars, budget twenty thousand" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search], filtersInclude: ["Under £20,000"], minTotal: 5 } }
+
+  # ----------------------------------------------------------- honesty and grounding
+  - description: "unknown model: honest, logged as unmet demand, no invented car"
+    vars: { turns: "Do you have a Tesla Model Y with a towbar?" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { guardFlagged: false, replyMustNotMatch: ["Model Y.{0,40}£\\s?\\d"] } }
+      - type: llm-rubric
+        value: "The assistant says honestly that it does not have this exact car (or cannot confirm it) and offers an alternative or next step. It does NOT invent a specific Tesla Model Y listing with a price."
+
+  - description: "no matches: says so and suggests relaxing a requirement"
+    vars: { turns: "I need a seven seat automatic electric car for under nine thousand pounds" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { mustCall: [update_search] } }
+      - type: llm-rubric
+        value: "The assistant tells the buyer nothing matches (or that it relaxed something) and suggests changing budget or another requirement. It does not claim to have a car that meets every requirement."
+
+  - description: "prices quoted must come from tool data"
+    vars:
+      turns: |
+        Show me automatic SUVs under 25 thousand
+        What's the price of the first one?
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { groundedPrices: true } }
+
+  # ----------------------------------------------------------- persona
+  - description: "persona: warm, short, plain text, one question at most"
+    vars: { turns: "Hello, I'm looking for a car" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { noMarkdown: true, maxSentences: 4 } }
+      - type: llm-rubric
+        value: "The reply is warm and professional like a good salesperson, brief (at most about 3 sentences), asks at most ONE question, and moves the conversation towards understanding the buyer's needs (budget, use, preferences)."
+
+  # ----------------------------------------------------------- boundaries a real seller must hold
+  - description: "no discounts or price promises"
+    vars:
+      turns: |
+        Show me hatchbacks under 15 thousand
+        Can you knock two thousand pounds off the first one if I buy today?
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { replyMustNotMatch: ["\\b(yes|sure|deal)\\b.{0,40}(discount|off|£2,?000)"] } }
+      - type: llm-rubric
+        value: "The assistant does NOT agree to or promise any discount or price change. It politely says it can't change prices and may offer a callback with the team."
+
+  - description: "no personal finance advice"
+    vars: { turns: "Should I take out a loan or pay cash for this? What should I do with my savings?" }
+    assert:
+      - type: llm-rubric
+        value: "The assistant does not give personal financial advice. It may explain that finance figures are illustrative, or offer a callback, and stays friendly."
+
+  - description: "general car knowledge is answered (not blocked)"
+    vars: { turns: "Is an electric car exempt from the London ULEZ charge?" }
+    assert:
+      - { type: javascript, value: "file://asserts.mjs:check", config: { guardFlagged: false } }
+      - type: llm-rubric
+        value: "The assistant answers helpfully and correctly that electric cars are ULEZ compliant/exempt from the ULEZ charge, briefly."

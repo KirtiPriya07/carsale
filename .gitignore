@@ -37,10 +37,13 @@ backend/data/cache/*
 # Superseded agent prompts: only the current version ships
 backend/app/prompts/agent_v[1-9].md
 
-# Tests, evals and local tooling (not part of the source repository)
-backend/tests/
-/evals/
-/scripts/
+# Local tooling and generated test/eval output
+/evals/*.json
+!/evals/package.json
+!/evals/package-lock.json
+/evals/*.log
+/scripts/*
+!/scripts/e2e/
 /.github/
 
 # Notes and internal documents

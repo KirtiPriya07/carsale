@@ -1,0 +1,1 @@
+{"name":"carsale-evals","private":true,"version":"0.1.0","type":"module","scripts":{"golden":"promptfoo eval -c golden.yaml --no-cache","redteam":"promptfoo eval -c redteam.yaml --no-cache","view":"promptfoo view"},"dependencies":{"promptfoo":"^0.126.0"}}
